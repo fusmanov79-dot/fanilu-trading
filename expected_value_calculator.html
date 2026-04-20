@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор матожидания – FANILU SS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        body {
+            background: #0b0f17;
+            margin: 0;
+            padding: 20px;
+            color: #eef2ff;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F0F3FA, #F59E0B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+        .sub {
+            color: #8E9AAF;
+            margin-bottom: 2rem;
+            border-left: 3px solid #F59E0B;
+            padding-left: 16px;
+        }
+        .card {
+            background: #11161f;
+            border-radius: 32px;
+            padding: 20px 24px;
+            border: 1px solid #232a36;
+            margin-bottom: 24px;
+        }
+        .param-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .param-card {
+            flex: 1;
+            min-width: 120px;
+        }
+        label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #7c8aa8;
+            margin-bottom: 4px;
+        }
+        input {
+            background: #0E121B;
+            border: 1px solid #2A3346;
+            border-radius: 20px;
+            padding: 10px;
+            color: #F0F4FF;
+            width: 100%;
+        }
+        button {
+            background: #F59E0B;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-weight: bold;
+            color: #0b0f17;
+            cursor: pointer;
+            width: 100%;
+        }
+        .result {
+            background: #0a0f17;
+            border-radius: 28px;
+            padding: 16px;
+            margin-top: 16px;
+            text-align: center;
+        }
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3BCA8C;
+        }
+        .insight {
+            background: #0E121B;
+            border-radius: 20px;
+            padding: 12px;
+            margin-top: 16px;
+            border-left: 4px solid #F59E0B;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧮 Калькулятор матожидания</h1>
+    <div class="sub">Оцените ожидаемую доходность на сделку</div>
+    <div class="card">
+        <div class="param-row">
+            <div class="param-card">
+                <label>Винрейт (%)</label>
+                <input type="number" id="winrate" value="50" step="1">
+            </div>
+            <div class="param-card">
+                <label>Средний профит (R)</label>
+                <input type="number" id="avgProfit" value="2" step="0.1">
+            </div>
+            <div class="param-card">
+                <label>Средний убыток (R)</label>
+                <input type="number" id="avgLoss" value="1" step="0.1">
+            </div>
+        </div>
+        <button id="calcBtn">Рассчитать</button>
+        <div class="result">
+            <div class="result-label">Ожидаемая доходность на сделку (R)</div>
+            <div class="result-value" id="expectancy">0.00</div>
+        </div>
+        <div class="insight" id="advice"></div>
+    </div>
+</div>
+<script>
+    function calculate() {
+        let winrate = parseFloat(document.getElementById("winrate").value) / 100;
+        let avgProfit = parseFloat(document.getElementById("avgProfit").value);
+        let avgLoss = parseFloat(document.getElementById("avgLoss").value);
+        if (isNaN(winrate) || isNaN(avgProfit) || isNaN(avgLoss)) return;
+        let expectancy = (winrate * avgProfit) - ((1 - winrate) * avgLoss);
+        document.getElementById("expectancy").innerText = expectancy.toFixed(2);
+        let advice = "";
+        if (expectancy <= 0) advice = "⚠️ Математическое ожидание отрицательное или нулевое. Увеличьте винрейт или соотношение риск/прибыль.";
+        else if (expectancy < 0.2) advice = "📊 Ожидание положительное, но маленькое. Попробуйте улучшить соотношение риск/прибыль.";
+        else advice = "✅ Хорошее положительное ожидание. Стабильная стратегия!";
+        document.getElementById("advice").innerHTML = advice;
+    }
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    calculate();
+</script>
+</body>
+</html>

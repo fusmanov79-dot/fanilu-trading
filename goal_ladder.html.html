@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Лестница целей + График прогресса – FANILU SS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0b0f17;
+            margin: 0;
+            padding: 20px;
+            color: #eef2ff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F0F3FA, #F59E0B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+        .sub {
+            color: #8E9AAF;
+            margin-bottom: 2rem;
+            border-left: 3px solid #F59E0B;
+            padding-left: 16px;
+        }
+        .card {
+            background: #11161f;
+            border-radius: 32px;
+            padding: 20px 24px;
+            border: 1px solid #232a36;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .balance-input {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .balance-input input, .balance-input button {
+            background: #0E121B;
+            border: 1px solid #2A3346;
+            border-radius: 20px;
+            padding: 10px 14px;
+            color: #F0F4FF;
+            font-size: 0.9rem;
+        }
+        button {
+            background: #1F2A3E;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #F59E0B;
+            border-color: #F59E0B;
+            color: #0b0f17;
+            font-weight: bold;
+        }
+        .btn-primary:hover {
+            background: #e68a00;
+        }
+        .ladder {
+            margin: 20px 0;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            background: #0a0f17;
+            border-radius: 28px;
+            padding: 10px 20px;
+            border-left: 6px solid #2A3346;
+            transition: 0.2s;
+        }
+        .step.reached {
+            border-left-color: #3BCA8C;
+            background: rgba(59, 202, 140, 0.1);
+        }
+        .step.active {
+            border-left-color: #F59E0B;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .step-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 36px;
+            text-align: center;
+        }
+        .step-target {
+            flex: 1;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .step-status {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #1F2A3E;
+        }
+        .step-status.reached {
+            background: #3BCA8C;
+            color: #0b0f17;
+        }
+        .step-status.active {
+            background: #F59E0B;
+            color: #0b0f17;
+        }
+        .stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 16px;
+        }
+        .stat-card {
+            background: #0a0f17;
+            border-radius: 24px;
+            padding: 12px 16px;
+            text-align: center;
+            flex: 1;
+        }
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #F59E0B;
+        }
+        .insight {
+            background: #0E121B;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 16px;
+            border-left: 4px solid #F59E0B;
+        }
+        .chart-container {
+            height: 350px;
+            margin-top: 20px;
+        }
+        .chart-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            justify-content: flex-end;
+        }
+        .chart-controls button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        .csv-upload {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 600px) {
+            .step { padding: 8px 12px; gap: 8px; }
+            .step-target { font-size: 0.85rem; }
+            .stat-value { font-size: 1.2rem; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>🏆 Лестница целей + График прогресса</h1>
+    <div class="sub">От $200 до $100 000 – визуализация и график</div>
+
+    <div class="card">
+        <h2>💰 Текущий баланс</h2>
+        <div class="balance-input">
+            <input type="number" id="currentBalance" placeholder="Введите текущий баланс ($)" value="200" step="100">
+            <button id="updateBtn" class="btn-primary">Обновить</button>
+            <button id="resetBtn" style="background:#334155;">Сбросить ($200)</button>
+        </div>
+        <div class="csv-upload">
+            <input type="file" id="csvFile" accept=".csv">
+            <button id="loadCsvBtn">📂 Загрузить CSV из дневника</button>
+            <span id="csvStatus" style="font-size:0.8rem; color:#8E9AAF;"></span>
+        </div>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Текущий капитал</div>
+                <div class="stat-value" id="balanceDisplay">$200</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Следующая цель</div>
+                <div class="stat-value" id="nextTargetDisplay">$1 000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Осталось до следующей цели</div>
+                <div class="stat-value" id="remainingDisplay">$800</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📈 График прогресса к целям</h2>
+        <div class="chart-controls">
+            <button id="lineChartBtn" class="btn-primary">Линейный график</button>
+            <button id="barChartBtn">Столбчатый график</button>
+        </div>
+        <div class="chart-container">
+            <canvas id="progressChart"></canvas>
+        </div>
+        <div class="insight" id="progressInsight"></div>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Лестница целей</h2>
+        <div id="ladder" class="ladder"></div>
+    </div>
+</div>
+
+<script>
+    // Этапы (цели)
+    const GOALS = [1000, 5000, 10000, 25000, 50000, 75000, 100000];
+    const START_BALANCE = 200;
+    let currentBalance = 200;
+    let chart = null;
+
+    // Загрузка/сохранение баланса
+    function loadBalance() {
+        const saved = localStorage.getItem("goalLadderBalance");
+        if (saved && !isNaN(parseFloat(saved))) {
+            currentBalance = parseFloat(saved);
+        } else {
+            currentBalance = 200;
+        }
+        document.getElementById("currentBalance").value = currentBalance;
+        updateUI();
+    }
+    function saveBalance() {
+        localStorage.setItem("goalLadderBalance", currentBalance.toString());
+    }
+
+    function updateUI() {
+        document.getElementById("balanceDisplay").innerText = `$${currentBalance.toFixed(2)}`;
+        
+        let reached = [];
+        let nextGoal = null;
+        for (let g of GOALS) {
+            if (currentBalance >= g) {
+                reached.push(g);
+            } else {
+                nextGoal = g;
+                break;
+            }
+        }
+        if (!nextGoal && currentBalance >= GOALS[GOALS.length-1]) {
+            nextGoal = GOALS[GOALS.length-1];
+        }
+        
+        if (nextGoal) {
+            document.getElementById("nextTargetDisplay").innerText = `$${nextGoal.toLocaleString()}`;
+            const remaining = nextGoal - currentBalance;
+            document.getElementById("remainingDisplay").innerText = `$${remaining.toFixed(2)}`;
+        } else {
+            document.getElementById("nextTargetDisplay").innerText = `🏆 Цель достигнута!`;
+            document.getElementById("remainingDisplay").innerText = `$0`;
+        }
+        
+        // Обновить лестницу
+        renderLadder(reached, nextGoal);
+        // Обновить график
+        renderChart();
+        // Обновить текстовую подсказку
+        const totalProgress = (currentBalance / 100000) * 100;
+        document.getElementById("progressInsight").innerHTML = `Вы достигли ${totalProgress.toFixed(1)}% от главной цели $100 000.${nextGoal ? ` Следующая цель: $${nextGoal.toLocaleString()}.` : ' Поздравляем с достижением цели!'}`;
+    }
+
+    function renderLadder(reached, nextGoal) {
+        const container = document.getElementById("ladder");
+        container.innerHTML = "";
+        const allGoals = [START_BALANCE, ...GOALS];
+        for (let i = 0; i < allGoals.length; i++) {
+            const goal = allGoals[i];
+            const isStart = (goal === START_BALANCE);
+            const isReached = !isStart && reached.includes(goal);
+            const isActive = (!isStart && !isReached && goal === nextGoal);
+            const stepDiv = document.createElement("div");
+            stepDiv.className = "step";
+            if (isReached) stepDiv.classList.add("reached");
+            if (isActive) stepDiv.classList.add("active");
+            
+            const numberSpan = document.createElement("div");
+            numberSpan.className = "step-number";
+            numberSpan.innerText = isStart ? "🏁" : `${i}`;
+            
+            const targetSpan = document.createElement("div");
+            targetSpan.className = "step-target";
+            targetSpan.innerText = isStart ? "Старт: $200" : `$${goal.toLocaleString()}`;
+            
+            const statusSpan = document.createElement("div");
+            statusSpan.className = "step-status";
+            if (isStart) {
+                statusSpan.innerText = "Начало";
+                statusSpan.style.background = "#334155";
+            } else if (isReached) {
+                statusSpan.innerText = "✅ Достигнута";
+                statusSpan.classList.add("reached");
+            } else if (isActive) {
+                statusSpan.innerText = "🎯 Следующая";
+                statusSpan.classList.add("active");
+            } else {
+                statusSpan.innerText = "🔒 Заблокирована";
+            }
+            
+            stepDiv.appendChild(numberSpan);
+            stepDiv.appendChild(targetSpan);
+            stepDiv.appendChild(statusSpan);
+            container.appendChild(stepDiv);
+        }
+    }
+
+    function renderChart() {
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        // Подготовка данных: все цели + старт + текущий баланс (как отдельная точка)
+        const allPoints = [START_BALANCE, ...GOALS];
+        const labels = allPoints.map((val, idx) => idx === 0 ? 'Старт' : `$${val.toLocaleString()}`);
+        // Для графика нам нужно показать текущий баланс относительно целей. Построим линейный график, где точки - цели, а текущий баланс выделен.
+        // Создадим два набора данных: цели (линия/столбцы) и текущий баланс (точка)
+        const goalData = allPoints.map(v => v);
+        // Текущий баланс добавим как отдельную точку с маркером
+        const currentPoint = { x: findClosestIndex(currentBalance, allPoints), y: currentBalance };
+        
+        if (chart) chart.destroy();
+        
+        const chartType = localStorage.getItem("chartType") || "line";
+        chart = new Chart(ctx, {
+            type: chartType,
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Цели ($)',
+                        data: goalData,
+                        borderColor: '#3BCA8C',
+                        backgroundColor: chartType === 'bar' ? 'rgba(59, 202, 140, 0.5)' : 'rgba(59, 202, 140, 0.1)',
+                        borderWidth: 2,
+                        fill: chartType !== 'bar',
+                        tension: 0.1,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#3BCA8C'
+                    },
+                    {
+                        label: 'Текущий баланс',
+                        data: [{ x: findClosestIndex(currentBalance, allPoints), y: currentBalance }],
+                        type: 'scatter',
+                        borderColor: '#F59E0B',
+                        backgroundColor: '#F59E0B',
+                        pointRadius: 8,
+                        pointStyle: 'circle',
+                        showLine: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        title: { display: true, text: 'Баланс ($)' },
+                        ticks: { callback: (val) => `$${val.toLocaleString()}` }
+                    },
+                    x: {
+                        title: { display: true, text: 'Этапы' }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                if (ctx.dataset.label === 'Текущий баланс') return `Текущий: $${ctx.parsed.y.toFixed(2)}`;
+                                return `${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function findClosestIndex(value, arr) {
+        let idx = 0;
+        let minDiff = Math.abs(value - arr[0]);
+        for (let i=1; i<arr.length; i++) {
+            const diff = Math.abs(value - arr[i]);
+            if (diff < minDiff) {
+                minDiff = diff;
+                idx = i;
+            }
+        }
+        return idx;
+    }
+
+    function setBalance(balance) {
+        if (isNaN(balance) || balance < 0) return;
+        currentBalance = balance;
+        saveBalance();
+        updateUI();
+    }
+
+    // Обработчики
+    document.getElementById("updateBtn").addEventListener("click", () => {
+        const newBalance = parseFloat(document.getElementById("currentBalance").value);
+        if (!isNaN(newBalance) && newBalance >= 0) {
+            setBalance(newBalance);
+        } else {
+            alert("Введите корректное число");
+        }
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+        if (confirm("Сбросить баланс до $200?")) {
+            setBalance(200);
+            document.getElementById("currentBalance").value = 200;
+        }
+    });
+    
+    // Переключение типа графика
+    document.getElementById("lineChartBtn").addEventListener("click", () => {
+        localStorage.setItem("chartType", "line");
+        updateUI();
+    });
+    document.getElementById("barChartBtn").addEventListener("click", () => {
+        localStorage.setItem("chartType", "bar");
+        updateUI();
+    });
+    
+    // Загрузка CSV из дневника
+    function parseCSVForBalance(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const text = e.target.result;
+            const lines = text.split(/\r?\n/);
+            if (lines.length < 2) {
+                alert("CSV слишком короткий");
+                return;
+            }
+            let delimiter = ",";
+            if (lines[0].includes(";")) delimiter = ";";
+            const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase());
+            let profitCol = -1;
+            for (let i=0; i<headers.length; i++) {
+                if (headers[i].includes("profit") || headers[i].includes("profitusd")) {
+                    profitCol = i;
+                    break;
+                }
+            }
+            if (profitCol !== -1) {
+                let balance = 200;
+                for (let i=1; i<lines.length; i++) {
+                    const parts = lines[i].split(delimiter);
+                    if (parts.length > profitCol) {
+                        const profit = parseFloat(parts[profitCol].trim().replace(",", "."));
+                        if (!isNaN(profit)) balance += profit;
+                    }
+                }
+                setBalance(balance);
+                document.getElementById("csvStatus").innerText = `Баланс рассчитан из прибыли: $${balance.toFixed(2)}`;
+                document.getElementById("currentBalance").value = balance;
+                return;
+            }
+            alert("CSV не содержит колонку profit или profitusd. Баланс не изменён.");
+        };
+        reader.readAsText(file, "UTF-8");
+    }
+    
+    document.getElementById("loadCsvBtn").addEventListener("click", () => {
+        const fileInput = document.getElementById("csvFile");
+        if (!fileInput.files.length) {
+            alert("Сначала выберите CSV-файл (экспорт из дневника)");
+            return;
+        }
+        parseCSVForBalance(fileInput.files[0]);
+    });
+    
+    loadBalance();
+</script>
+</body>
+</html>

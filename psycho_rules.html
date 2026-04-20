@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Психология трейдинга v3.2 – 10 правил с чек-боксами</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0f172a 0%, #0b0f17 100%);
+            margin: 0;
+            padding: 20px;
+            color: #eef2ff;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F0F3FA, #F59E0B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        .sub {
+            text-align: center;
+            color: #8E9AAF;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .motto {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid #F59E0B;
+            border-radius: 40px;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+        .card {
+            background: rgba(17, 22, 31, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 32px;
+            padding: 20px 24px;
+            border: 1px solid #2A3346;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+        .card h2 {
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #F59E0B;
+            padding-left: 16px;
+        }
+        .ai-advice {
+            background: #0E121B;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 8px;
+            border-left: 4px solid #3BCA8C;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #232a36;
+        }
+        .rule-checkbox {
+            margin-top: 2px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #F59E0B;
+        }
+        .rule-text {
+            flex: 1;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        .rule-text.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .quote {
+            font-style: italic;
+            background: #0E121B;
+            padding: 16px;
+            border-radius: 24px;
+            margin: 16px 0;
+            text-align: center;
+            color: #F59E0B;
+            border-left: 3px solid #F59E0B;
+        }
+        .btn-reset, .btn-primary, .btn-small {
+            background: #334155;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background: #F59E0B;
+            color: #0b0f17;
+            font-weight: bold;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+        .btn-reset:hover, .btn-small:hover { background: #475569; }
+        .btn-primary:hover { background: #e68a00; }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #0a0f17;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin-top: 16px;
+        }
+        .mood-selector {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        .mood-btn {
+            background: #1F2A3E;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        .mood-btn.active {
+            background: #F59E0B;
+            color: #0b0f17;
+        }
+        .breathing-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #3B82F6;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: transform 0.1s;
+            cursor: pointer;
+        }
+        .progress-bar-container {
+            background: #2A3346;
+            border-radius: 20px;
+            height: 20px;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            background: #3BCA8C;
+            width: 0%;
+            height: 20px;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+        .week-stats {
+            display: flex;
+            gap: 8px;
+            justify-content: space-around;
+            margin-top: 16px;
+        }
+        .day-bar {
+            flex: 1;
+            text-align: center;
+        }
+        .bar {
+            background: #F59E0B;
+            height: 60px;
+            border-radius: 8px;
+            margin-top: 8px;
+            width: 100%;
+            transition: height 0.3s;
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5f6f8a;
+            margin-top: 32px;
+        }
+        .red-flag-item {
+            background: #2a1a1a;
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid #F97373;
+        }
+        .flag-checkbox {
+            margin-right: 10px;
+        }
+        .advice-text {
+            font-size: 0.8rem;
+            color: #9aa9c7;
+            margin-top: 6px;
+        }
+        textarea {
+            background: #0E121B;
+            border: 1px solid #2A3346;
+            border-radius: 20px;
+            padding: 10px;
+            color: #eef2ff;
+            width: 100%;
+            resize: vertical;
+        }
+        .rules-list-10 {
+            padding-left: 0;
+            list-style: none;
+        }
+        .rules-list-10 li {
+            margin: 12px 0;
+            line-height: 1.4;
+        }
+        .rules-list-10 strong {
+            color: #F59E0B;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧠 Психология трейдинга v3.2</h1>
+    <div class="sub">Дисциплина, рефлексия, эмоциональный интеллект + 10 правил (чек-боксы)</div>
+
+    <!-- ДЕВИЗ -->
+    <div class="motto">
+        🎯 <strong>Моя главная задача: стать дисциплинированным.</strong><br>
+        Если буду дисциплинированным, прибыль придёт как следствие.
+    </div>
+
+    <!-- AI-советник -->
+    <div class="card">
+        <h2>🧠 AI-советник</h2>
+        <div id="aiAdvice" class="ai-advice">Анализирую ваши данные...</div>
+        <div class="insight" style="margin-top:8px;">Советы обновляются автоматически на основе ваших записей за последние 7 дней.</div>
+    </div>
+
+    <!-- НОВЫЙ БЛОК: 10 ЗОЛОТЫХ ПРАВИЛ ПСИХОЛОГИИ (с чек-боксами) -->
+    <div class="card">
+        <h2>📜 10 золотых правил психологии</h2>
+        <div id="psychoRulesList"></div>
+        <div class="insight" style="margin-top:8px;">💡 Отмечайте выполненные правила. Они сохраняются на текущий день и помогают закреплять дисциплину.</div>
+    </div>
+
+    <!-- Трекер настроения -->
+    <div class="card">
+        <h2>📊 Трекер настроения</h2>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex:1">
+                <div style="font-weight:bold;">☀️ Утро</div>
+                <div class="mood-selector" id="moodMorningSelect">
+                    <button class="mood-btn" data-mood="😢">😢</button>
+                    <button class="mood-btn" data-mood="😐">😐</button>
+                    <button class="mood-btn" data-mood="😊">😊</button>
+                </div>
+            </div>
+            <div style="flex:1">
+                <div style="font-weight:bold;">🌙 Вечер</div>
+                <div class="mood-selector" id="moodEveningSelect">
+                    <button class="mood-btn" data-mood="😢">😢</button>
+                    <button class="mood-btn" data-mood="😐">😐</button>
+                    <button class="mood-btn" data-mood="😊">😊</button>
+                </div>
+            </div>
+        </div>
+        <div id="moodDisplay" class="insight" style="background:#0E121B; padding:8px; border-radius:20px; text-align:center; margin-top:8px;">Настроение не выбрано</div>
+    </div>
+
+    <!-- Дневная цель -->
+    <div class="card">
+        <h2>🎯 Дневная цель (фокус дня)</h2>
+        <input type="text" id="dailyGoalInput" placeholder="Например: не нарушать правила, не более 2 сделок..." style="width:100%; margin-bottom:8px;">
+        <div style="display: flex; gap: 12px; align-items:center;">
+            <button id="setGoalBtn" class="btn-small">Установить цель</button>
+            <label><input type="checkbox" id="goalCompleted"> ✅ Цель выполнена</label>
+        </div>
+        <div id="currentGoalDisplay" class="insight" style="margin-top:12px; background:#0E121B; padding:8px; border-radius:20px;"></div>
+    </div>
+
+    <!-- Квадратное дыхание -->
+    <div class="card">
+        <h2>🧘 Квадратное дыхание (60 сек)</h2>
+        <div class="breathing-circle" id="breathCircle">Вдох</div>
+        <div class="progress-bar-container"><div class="progress-fill" id="breathProgress"></div></div>
+        <button id="startBreathBtn" class="btn-primary">▶️ Начать дыхание</button>
+        <div class="insight" style="margin-top:12px;">Техника: вдох (4с) → задержка (4с) → выдох (4с) → задержка (4с). Повторить 5 раз.</div>
+    </div>
+
+    <!-- Дневник эмоций -->
+    <div class="card">
+        <h2>📝 Дневник эмоций</h2>
+        <div style="margin-bottom:12px;">
+            <div style="font-weight:bold;">Перед торговлей:</div>
+            <textarea id="emotionsBefore" rows="2" placeholder="Что чувствую? Азарт, страх, спокойствие?"></textarea>
+        </div>
+        <div>
+            <div style="font-weight:bold;">После торговли:</div>
+            <textarea id="emotionsAfter" rows="2" placeholder="Что чувствую теперь? Разочарование, эйфория, усталость?"></textarea>
+        </div>
+        <button id="saveEmotionsBtn" class="btn-small" style="margin-top:12px;">💾 Сохранить эмоции</button>
+    </div>
+
+    <!-- Напоминания -->
+    <div class="card">
+        <h2>🔔 Напоминания</h2>
+        <button id="requestNotifyBtn" class="btn-primary">Разрешить уведомления</button>
+        <button id="testNotifyBtn" class="btn-small">Тест уведомления</button>
+        <div class="insight" style="margin-top:12px;">Если разрешите, браузер будет присылать напоминания в 9:00 (утренний чек-лист) и в 20:00 (вечерний чек-лист).</div>
+    </div>
+
+    <!-- Статистика за неделю -->
+    <div class="card">
+        <h2>📈 Статистика за неделю</h2>
+        <div id="weekStats" class="week-stats"></div>
+        <div class="insight" style="margin-top:12px;">Процент выполненных правил (утренние + железные + вечерние) по дням.</div>
+    </div>
+
+    <!-- Цитата дня -->
+    <div class="card">
+        <h2>💬 Цитата дня</h2>
+        <div class="quote" id="quoteText">Загрузка...</div>
+        <button id="newQuoteBtn" class="btn-small">🎲 Следующая цитата</button>
+    </div>
+
+    <!-- Красные флаги -->
+    <div class="card">
+        <h2>⚠️ Мои типичные ошибки</h2>
+        <div id="redFlagsList"></div>
+        <button id="addFlagBtn" class="btn-small">➕ Добавить свою ошибку</button>
+        <div class="insight" style="margin-top:12px;">Отмечайте ошибку, когда её совершили – получите совет, как её избежать.</div>
+    </div>
+
+    <!-- Утренний чек-лист -->
+    <div class="card">
+        <h2>🌅 Утренний чек-лист</h2>
+        <div id="morningList"></div>
+    </div>
+
+    <!-- Железные правила (старые) -->
+    <div class="card">
+        <h2>⚙️ Железные правила (краткие)</h2>
+        <div id="ironRulesList"></div>
+    </div>
+
+    <!-- Вечерний чек-лист -->
+    <div class="card">
+        <h2>🌙 Вечерний чек-лист</h2>
+        <div id="eveningList"></div>
+    </div>
+
+    <!-- Аффирмация -->
+    <div class="card">
+        <h2>📿 Аффирмация дня</h2>
+        <div class="quote" id="affirmation">Я спокоен и дисциплинирован. Я следую своей стратегии.</div>
+        <button id="newAffirmationBtn" class="btn-reset">🎲 Случайная аффирмация</button>
+    </div>
+
+    <div class="stats">
+        <span>✅ Выполнено сегодня (утро+железные+вечер):</span>
+        <span id="progressPercent">0%</span>
+    </div>
+    <button id="resetAllBtn" class="btn-reset" style="background:#4a2a2a;">🔄 Сбросить все отметки на сегодня</button>
+    <div class="footer">
+        Все данные сохраняются в браузере. AI-советник анализирует последние 7 дней.
+    </div>
+</div>
+
+<script>
+    // ---------- СПИСКИ ПРАВИЛ (утро, железные, вечер) ----------
+    const morningRules = [
+        "Оценил своё спокойствие (0–5) и записал в дневник",
+        "Оценил качество сна (0–5) и записал",
+        "Проверил календарь новостей на сегодня",
+        "Определил тренд на H1/H4",
+        "Отметил уровни ликвидности (свинги)",
+        "Напомнил себе: риск на сделку не более 1%",
+        "Прочитал железные правила (ниже)"
+    ];
+    const ironRules = [
+        "Риск на сделку: 0.5% – 1% (никогда больше)",
+        "Максимум 3 сделки в день",
+        "Дневная просадка 6% → стоп-торговля",
+        "Месячная просадка 15% → стоп до конца месяца",
+        "Соотношение риск/прибыль не менее 1:2",
+        "Вход только по сигналу Three Tap Setup с полным чек-листом",
+        "После двух убыточных сделок подряд – пауза 2 часа",
+        "Не торговать в азиатскую сессию",
+        "Не торговать за 15 минут до и после важных новостей",
+        "Не увеличивать риск после убытков"
+    ];
+    const eveningRules = [
+        "Записал все сделки в дневник (даже убыточные)",
+        "Отметил, нарушал ли правила (честно)",
+        "Оценил своё эмоциональное состояние (азарт, страх, спокойствие)",
+        "Проанализировал, что можно было сделать лучше",
+        "Сделал выводы на завтра",
+        "Заполнил психологический чек-лист в дневнике"
+    ];
+
+    // 10 золотых правил психологии (тексты)
+    const psychoGoldenRules = [
+        "1. Правило «Принятия риска» (Смена парадигмы): Не пытайтесь угадать движение. Ваша задача — не быть правым, а грамотно управлять риском. Убыточные сделки — плата за вход.",
+        "2. Правило «Фейкового стопа» (Борьба с надеждой): Как только вошли в сделку, отключите мониторинг графика. Надежда держать убыток — главный убийца депозита.",
+        "3. Правило «Четкого плана» (Против спонтанности): До входа определите точку входа, стоп-лосс, тейк-профит и объём. В сделке запрещено менять стоп или тейк без веских оснований.",
+        "4. Правило «Обратного FOMO» (Синдром упущенной выгоды): Если пропустили движение — не входите. Гонка за уходящим поездом заканчивается покупкой на пике.",
+        "5. Правило «Фиксации результата» (Эффект казино): Не оценивайте результат после одной сделки. Трейдинг — это серия из 100+ сделок. Случайная прибыль на ошибке опасна.",
+        "6. Правило «Нулевого экрана» (После слива): После 3-х убыточных сделок подряд (или потери X% за день) — выключайте терминал. Пауза минимум до завтра.",
+        "7. Правило «Тишины при прибыли» (Против эйфории): Крупная прибыль опаснее убытка. После отличной сделки — сделайте паузу или уменьшите риск на следующую.",
+        "8. Правило «Торговля от обратного» (Эмоциональный якорь): Когда вам невыносимо страшно входить — часто это лучшая точка входа. Когда хочется затариться по полной — точка разворота.",
+        "9. Правило «Журнала насилия»: Записывайте эмоции перед входом, во время и после выхода. Без цифр и записей психология не лечится.",
+        "10. Главное правило дисциплины: Плохо не ошибиться. Плохо — сделать ошибку и не сделать выводы. Управляйте убытками, и прибыль позаботится о себе сама."
+    ];
+
+    const affirmations = [
+        "Я спокоен и дисциплинирован. Я следую своей стратегии.",
+        "Каждая сделка – это возможность учиться, а не обязательство заработать.",
+        "Я принимаю убытки как часть игры. Они не делают меня плохим трейдером.",
+        "Рынок никуда не денется. Лучшая сделка – та, которую я пропустил.",
+        "Я контролирую свой риск. Я не гонюсь за прибылью.",
+        "Я доверяю своей системе. Терпение – моё оружие.",
+        "После просадки я уменьшаю риск, а не увеличиваю.",
+        "Я не сравниваю себя с другими. Я лучше, чем вчера.",
+        "Каждый день – новая страница. Вчерашние ошибки остались в прошлом.",
+        "Я следую чек-листу. Эмоции не управляют моими пальцами."
+    ];
+    const quotes = [
+        "«Рынок — это механизм по перераспределению денег от нетерпеливых к терпеливым.» — Уоррен Баффет",
+        "«Главное в трейдинге — не ум, а дисциплина.» — Ларри Уильямс",
+        "«Трейдинг — это 90% психологии и 10% стратегии.» — Марк Дуглас",
+        "«Прибыль приходит сама, а убытки нужно контролировать.» — Эд Сейкота",
+        "«Лучшая сделка — та, которую ты не сделал.» — народная мудрость",
+        "«Не пытайся отыграться. Отыгрывайся только дисциплиной.» — неизвестный трейдер",
+        "«Если ты не можешь спать спокойно, значит, твоя позиция слишком велика.»",
+        "«Страх и жадность — два главных врага трейдера.»",
+        "«План — это мост от цели к результату.»",
+        "«Ты не можешь контролировать рынок, но ты можешь контролировать свой риск.»"
+    ];
+
+    // ---------- ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ----------
+    let todayState = { morning: {}, iron: {}, evening: {}, psychoGolden: {} }; // добавили psychoGolden
+    let flags = [];
+    let moodMorning = null, moodEvening = null;
+    let dailyGoal = { text: "", completed: false };
+    let emotions = { before: "", after: "" };
+    let weekData = {};
+
+    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+    function getTodayKey() { return new Date().toISOString().slice(0,10); }
+    function getWeekDates() {
+        let today = new Date();
+        let start = new Date(today);
+        start.setDate(today.getDate() - today.getDay());
+        let days = [];
+        for (let i=0; i<7; i++) {
+            let d = new Date(start);
+            d.setDate(start.getDate() + i);
+            days.push(d.toISOString().slice(0,10));
+        }
+        return days;
+    }
+
+    function saveAll() {
+        const key = getTodayKey();
+        localStorage.setItem(`psycho_${key}`, JSON.stringify(todayState));
+        localStorage.setItem(`mood_${key}`, JSON.stringify({ morning: moodMorning, evening: moodEvening }));
+        localStorage.setItem(`goal_${key}`, JSON.stringify(dailyGoal));
+        localStorage.setItem(`emotions_${key}`, JSON.stringify(emotions));
+        localStorage.setItem("psycho_flags", JSON.stringify(flags));
+        localStorage.setItem("psycho_week_stats", JSON.stringify(weekData));
+        updateProgress();
+        updateWeekStats();
+        generateAIAdvice();
+    }
+
+    function loadAll() {
+        const key = getTodayKey();
+        const stored = localStorage.getItem(`psycho_${key}`);
+        if (stored) {
+            try { todayState = JSON.parse(stored); } catch(e) {}
+        }
+        if (!todayState.morning) todayState.morning = {};
+        if (!todayState.iron) todayState.iron = {};
+        if (!todayState.evening) todayState.evening = {};
+        if (!todayState.psychoGolden) todayState.psychoGolden = {};
+
+        const moodStored = localStorage.getItem(`mood_${key}`);
+        if (moodStored) {
+            try { const m = JSON.parse(moodStored); moodMorning = m.morning; moodEvening = m.evening; } catch(e) {}
+        }
+        const goalStored = localStorage.getItem(`goal_${key}`);
+        if (goalStored) {
+            try { dailyGoal = JSON.parse(goalStored); } catch(e) {}
+        } else { dailyGoal = { text: "", completed: false }; }
+
+        const emoStored = localStorage.getItem(`emotions_${key}`);
+        if (emoStored) {
+            try { emotions = JSON.parse(emoStored); } catch(e) {}
+        } else { emotions = { before: "", after: "" }; }
+
+        const flagsStored = localStorage.getItem("psycho_flags");
+        if (flagsStored) {
+            try { flags = JSON.parse(flagsStored); } catch(e) {}
+        }
+        const defaultFlags = [
+            { id: 1, text: "Нарушаю правило 3 сделок в день", advice: "Поставь напоминание на телефоне. После 3-й сделки закрывай терминал." },
+            { id: 2, text: "Вхожу без сигнала Three Tap Setup", advice: "Перед входом произнеси вслух: «Сигнала нет – не вхожу»." },
+            { id: 3, text: "Спешка: вхожу в сделку без полного анализа", advice: "Прими правило: перед входом провести 2 минуты на проверку чек-листа." },
+            { id: 4, text: "Игнорирую стоп-лосс (или ставлю слишком широкий)", advice: "Всегда устанавливай стоп-лосс до входа. Риск не более 1%." },
+            { id: 5, text: "Не проверяю новости перед сделкой", advice: "Добавь в закладки календарь ForexFactory и смотри перед входом." }
+        ];
+        if (!flags.length) {
+            flags = defaultFlags;
+        } else {
+            const filtered = flags.filter(f => f.id !== 3 && f.id !== 4);
+            const existingIds = filtered.map(f => f.id);
+            for (let df of defaultFlags) {
+                if (!existingIds.includes(df.id)) {
+                    filtered.push(df);
+                }
+            }
+            flags = filtered;
+        }
+        const weekStatsStored = localStorage.getItem("psycho_week_stats");
+        if (weekStatsStored) {
+            try { weekData = JSON.parse(weekStatsStored); } catch(e) {}
+        } else { weekData = {}; }
+    }
+
+    function updateProgress() {
+        const morningTotal = morningRules.length;
+        const ironTotal = ironRules.length;
+        const eveningTotal = eveningRules.length;
+        const total = morningTotal + ironTotal + eveningTotal;
+        let done = 0;
+        for (let i=0; i<morningRules.length; i++) if (todayState.morning[i]) done++;
+        for (let i=0; i<ironRules.length; i++) if (todayState.iron[i]) done++;
+        for (let i=0; i<eveningRules.length; i++) if (todayState.evening[i]) done++;
+        const percent = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById("progressPercent").innerText = `${percent}%`;
+        const today = getTodayKey();
+        weekData[today] = percent;
+    }
+
+    // Отрисовка стандартных чек-листов
+    function renderList(containerId, rules, stateKey) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+        rules.forEach((rule, idx) => {
+            const isChecked = todayState[stateKey][idx] || false;
+            const div = document.createElement("div");
+            div.className = "rule-item";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "rule-checkbox";
+            cb.checked = isChecked;
+            cb.addEventListener("change", (e) => {
+                todayState[stateKey][idx] = e.target.checked;
+                saveAll();
+                renderList(containerId, rules, stateKey);
+            });
+            const span = document.createElement("span");
+            span.className = "rule-text" + (isChecked ? " completed" : "");
+            span.innerText = rule;
+            div.appendChild(cb);
+            div.appendChild(span);
+            container.appendChild(div);
+        });
+    }
+
+    // Отрисовка 10 золотых правил с чек-боксами
+    function renderPsychoGoldenRules() {
+        const container = document.getElementById("psychoRulesList");
+        if (!container) return;
+        container.innerHTML = "";
+        psychoGoldenRules.forEach((rule, idx) => {
+            const isChecked = todayState.psychoGolden[idx] || false;
+            const div = document.createElement("div");
+            div.className = "rule-item";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "rule-checkbox";
+            cb.checked = isChecked;
+            cb.addEventListener("change", (e) => {
+                todayState.psychoGolden[idx] = e.target.checked;
+                saveAll();
+                renderPsychoGoldenRules();
+            });
+            const span = document.createElement("span");
+            span.className = "rule-text" + (isChecked ? " completed" : "");
+            span.innerText = rule;
+            div.appendChild(cb);
+            div.appendChild(span);
+            container.appendChild(div);
+        });
+    }
+
+    function updateMoodUI() {
+        const morningBtns = document.querySelectorAll("#moodMorningSelect .mood-btn");
+        const eveningBtns = document.querySelectorAll("#moodEveningSelect .mood-btn");
+        morningBtns.forEach(btn => btn.classList.remove("active"));
+        eveningBtns.forEach(btn => btn.classList.remove("active"));
+        if (moodMorning) {
+            morningBtns.forEach(btn => { if(btn.getAttribute("data-mood") === moodMorning) btn.classList.add("active"); });
+        }
+        if (moodEvening) {
+            eveningBtns.forEach(btn => { if(btn.getAttribute("data-mood") === moodEvening) btn.classList.add("active"); });
+        }
+        document.getElementById("moodDisplay").innerHTML = `Утро: ${moodMorning || "—"} | Вечер: ${moodEvening || "—"}`;
+    }
+
+    function updateGoalUI() {
+        document.getElementById("dailyGoalInput").value = dailyGoal.text;
+        document.getElementById("goalCompleted").checked = dailyGoal.completed;
+        document.getElementById("currentGoalDisplay").innerHTML = dailyGoal.text ? `🎯 Цель дня: ${dailyGoal.text} ${dailyGoal.completed ? '✅' : '⏳'}` : "Цель не установлена";
+    }
+
+    function updateEmotionsUI() {
+        document.getElementById("emotionsBefore").value = emotions.before;
+        document.getElementById("emotionsAfter").value = emotions.after;
+    }
+
+    function renderRedFlags() {
+        const container = document.getElementById("redFlagsList");
+        container.innerHTML = "";
+        flags.forEach(flag => {
+            const div = document.createElement("div");
+            div.className = "red-flag-item";
+            div.innerHTML = `
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" class="flag-checkbox" data-id="${flag.id}" ${flag.checked ? 'checked' : ''}>
+                    <strong>${flag.text}</strong>
+                </div>
+                <div class="advice-text">💡 ${flag.advice}</div>
+            `;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.flag-checkbox').forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                const id = parseInt(e.target.dataset.id);
+                const flag = flags.find(f => f.id === id);
+                if (flag) {
+                    flag.checked = e.target.checked;
+                    saveAll();
+                    if (flag.checked) {
+                        alert(`⚠️ Совет: ${flag.advice}`);
+                    }
+                }
+            });
+        });
+    }
+
+    function updateWeekStats() {
+        const days = getWeekDates();
+        const container = document.getElementById("weekStats");
+        container.innerHTML = "";
+        const maxHeight = 80;
+        for (let day of days) {
+            const percent = weekData[day] || 0;
+            const barHeight = (percent / 100) * maxHeight;
+            const dayName = new Date(day).toLocaleDateString('ru-RU', { weekday: 'short' });
+            const div = document.createElement("div");
+            div.className = "day-bar";
+            div.innerHTML = `
+                <div>${dayName}</div>
+                <div class="bar" style="height: ${barHeight}px;"></div>
+                <div>${percent}%</div>
+            `;
+            container.appendChild(div);
+        }
+    }
+
+    let breathInterval = null;
+    function startBreathing() {
+        if (breathInterval) clearInterval(breathInterval);
+        let breathStep = 0;
+        let breathCount = 0;
+        const steps = ["Вдох", "Задержка", "Выдох", "Задержка"];
+        let timeLeft = 4;
+        const circle = document.getElementById("breathCircle");
+        const progressFill = document.getElementById("breathProgress");
+        function updateStep() {
+            circle.innerText = steps[breathStep] + ` (${timeLeft}с)`;
+            const total = 4;
+            const progress = ((total - timeLeft) / total) * 100;
+            progressFill.style.width = `${progress}%`;
+            if (timeLeft === 0) {
+                breathStep++;
+                if (breathStep === 4) {
+                    breathStep = 0;
+                    breathCount++;
+                    if (breathCount >= 5) {
+                        clearInterval(breathInterval);
+                        circle.innerText = "Готово!";
+                        progressFill.style.width = "100%";
+                        return;
+                    }
+                }
+                timeLeft = 4;
+            } else {
+                timeLeft--;
+            }
+        }
+        updateStep();
+        breathInterval = setInterval(updateStep, 1000);
+    }
+
+    let notifyInterval = null;
+    function requestNotifications() {
+        if (!("Notification" in window)) { alert("Ваш браузер не поддерживает уведомления"); return; }
+        Notification.requestPermission().then(perm => {
+            if (perm === "granted") {
+                alert("Уведомления разрешены. Напоминания будут приходить в 9:00 и 20:00.");
+                if (notifyInterval) clearInterval(notifyInterval);
+                notifyInterval = setInterval(() => {
+                    const now = new Date();
+                    const hour = now.getHours();
+                    const minute = now.getMinutes();
+                    if (hour === 9 && minute === 0) {
+                        new Notification("🌅 Утренний чек-лист", { body: "Пора заполнить утренние правила перед торговлей!" });
+                    }
+                    if (hour === 20 && minute === 0) {
+                        new Notification("🌙 Вечерний чек-лист", { body: "Подведите итоги дня и заполните вечернюю рефлексию." });
+                    }
+                }, 60000);
+            }
+        });
+    }
+    function testNotification() {
+        if (Notification.permission === "granted") {
+            new Notification("Тест", { body: "Уведомления работают!" });
+        } else {
+            alert("Сначала разрешите уведомления через кнопку выше.");
+        }
+    }
+
+    function generateAIAdvice() {
+        const days = getWeekDates();
+        let percentages = [];
+        let morningMoods = [];
+        let eveningMoods = [];
+        let goalsCompleted = [];
+        for (let day of days) {
+            percentages.push(weekData[day] || 0);
+            const moodKey = `mood_${day}`;
+            const moodData = localStorage.getItem(moodKey);
+            if (moodData) {
+                try {
+                    const m = JSON.parse(moodData);
+                    morningMoods.push(m.morning);
+                    eveningMoods.push(m.evening);
+                } catch(e) {}
+            } else {
+                morningMoods.push(null);
+                eveningMoods.push(null);
+            }
+            const goalKey = `goal_${day}`;
+            const goalData = localStorage.getItem(goalKey);
+            if (goalData) {
+                try {
+                    const g = JSON.parse(goalData);
+                    goalsCompleted.push(g.completed);
+                } catch(e) {}
+            } else {
+                goalsCompleted.push(false);
+            }
+        }
+        const recentAvg = percentages.slice(-3).reduce((a,b)=>a+b,0)/3;
+        const prevAvg = percentages.slice(0,3).reduce((a,b)=>a+b,0)/3;
+        let trendText = "";
+        if (recentAvg < prevAvg - 10) trendText = "⚠️ Ваша дисциплина снижается. Уделите внимание чек-листам.";
+        else if (recentAvg > prevAvg + 10) trendText = "✅ Отличный прогресс! Продолжайте в том же духе.";
+        else trendText = "📊 Дисциплина стабильна. Старайтесь удерживать планку.";
+
+        const sadMornings = morningMoods.filter(m => m === "😢").length;
+        const sadEvenings = eveningMoods.filter(m => m === "😢").length;
+        let moodAdvice = "";
+        if (sadMornings >= 3) moodAdvice = "🌅 Часто грустное утро. Попробуйте утреннюю медитацию или дыхательную практику.";
+        if (sadEvenings >= 3) moodAdvice += " 🌙 Вечером часто грустно. Возможно, вы слишком критичны к себе. Записывайте маленькие победы.";
+
+        const goalsFail = goalsCompleted.filter(g => g === false).length;
+        let goalAdvice = "";
+        if (goalsFail >= 5) goalAdvice = "🎯 Вы редко выполняете дневные цели. Попробуйте ставить более мелкие, достижимые цели на день.";
+        else if (goalsFail >= 3) goalAdvice = "🎯 Старайтесь чаще выполнять дневную цель – это повышает уверенность.";
+
+        const checkedFlags = flags.filter(f => f.checked);
+        let flagsAdvice = "";
+        if (checkedFlags.length > 0) {
+            const flagTexts = checkedFlags.map(f => f.text).join(", ");
+            flagsAdvice = `⚠️ Вы отмечали ошибки: ${flagTexts}. Перечитайте советы к ним перед началом торговли.`;
+        } else {
+            flagsAdvice = "👍 Вы не отмечали ошибок в последнее время. Отличная работа!";
+        }
+
+        const adviceHtml = `
+            <strong>📈 Анализ дисциплины:</strong> ${trendText}<br>
+            <strong>😊 Настроение:</strong> ${moodAdvice || "Настроение в норме."}<br>
+            <strong>🎯 Дневные цели:</strong> ${goalAdvice || "Продолжайте ставить и выполнять цели."}<br>
+            <strong>⚠️ Ошибки:</strong> ${flagsAdvice}<br>
+            <hr style="border-color:#2A3346;">
+            💡 <strong>Рекомендация дня:</strong> ${getDailyRecommendation(recentAvg, checkedFlags.length)}
+        `;
+        document.getElementById("aiAdvice").innerHTML = adviceHtml;
+    }
+
+    function getDailyRecommendation(avgPercent, errorCount) {
+        if (avgPercent < 50) return "Сегодня особенно важно строго следовать чек-листу. Уменьшите риск до 0.3%.";
+        if (errorCount > 2) return "Вы часто совершаете ошибки. Перед каждой сделкой произносите вслух чек-лист.";
+        if (avgPercent >= 80) return "Вы в отличной форме! Можете немного увеличить риск (до 0.8%), но не теряйте бдительность.";
+        return "Продолжайте работать над дисциплиной. Обратите внимание на эмоции перед входом.";
+    }
+
+    function init() {
+        loadAll();
+        renderList("morningList", morningRules, "morning");
+        renderList("ironRulesList", ironRules, "iron");
+        renderList("eveningList", eveningRules, "evening");
+        renderPsychoGoldenRules();
+        updateMoodUI();
+        updateGoalUI();
+        updateEmotionsUI();
+        renderRedFlags();
+        updateWeekStats();
+        updateProgress();
+        generateAIAdvice();
+
+        document.querySelectorAll("#moodMorningSelect .mood-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                moodMorning = btn.getAttribute("data-mood");
+                saveAll();
+                updateMoodUI();
+            });
+        });
+        document.querySelectorAll("#moodEveningSelect .mood-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                moodEvening = btn.getAttribute("data-mood");
+                saveAll();
+                updateMoodUI();
+            });
+        });
+        document.getElementById("setGoalBtn").addEventListener("click", () => {
+            dailyGoal.text = document.getElementById("dailyGoalInput").value;
+            dailyGoal.completed = false;
+            saveAll();
+            updateGoalUI();
+        });
+        document.getElementById("goalCompleted").addEventListener("change", (e) => {
+            dailyGoal.completed = e.target.checked;
+            saveAll();
+            updateGoalUI();
+        });
+        document.getElementById("saveEmotionsBtn").addEventListener("click", () => {
+            emotions.before = document.getElementById("emotionsBefore").value;
+            emotions.after = document.getElementById("emotionsAfter").value;
+            saveAll();
+            alert("Эмоции сохранены");
+        });
+        document.getElementById("startBreathBtn").addEventListener("click", startBreathing);
+        document.getElementById("requestNotifyBtn").addEventListener("click", requestNotifications);
+        document.getElementById("testNotifyBtn").addEventListener("click", testNotification);
+        const quoteEl = document.getElementById("quoteText");
+        function randomQuote() { quoteEl.innerText = quotes[Math.floor(Math.random() * quotes.length)]; }
+        randomQuote();
+        document.getElementById("newQuoteBtn").addEventListener("click", randomQuote);
+        function randomAffirmation() {
+            document.getElementById("affirmation").innerText = affirmations[Math.floor(Math.random() * affirmations.length)];
+        }
+        randomAffirmation();
+        document.getElementById("newAffirmationBtn").addEventListener("click", randomAffirmation);
+        document.getElementById("resetAllBtn").addEventListener("click", () => {
+            if (confirm("Сбросить все отметки чек-листов на сегодня? (утренние, железные, вечерние и 10 правил)")) {
+                todayState = { morning: {}, iron: {}, evening: {}, psychoGolden: {} };
+                saveAll();
+                renderList("morningList", morningRules, "morning");
+                renderList("ironRulesList", ironRules, "iron");
+                renderList("eveningList", eveningRules, "evening");
+                renderPsychoGoldenRules();
+                updateProgress();
+            }
+        });
+        document.getElementById("addFlagBtn").addEventListener("click", () => {
+            let newFlag = prompt("Введите описание ошибки:", "Например: Открываю сделки во время новостей");
+            if (newFlag) {
+                let advice = prompt("Совет, как избегать этой ошибки:", "Проверять календарь за 30 минут до входа.");
+                if (advice) {
+                    const newId = Date.now();
+                    flags.push({ id: newId, text: newFlag, advice: advice, checked: false });
+                    saveAll();
+                    renderRedFlags();
+                }
+            }
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>

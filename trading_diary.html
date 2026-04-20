@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FANILU SS | Торговый дневник V14.1</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.30.0/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+        body { background: #0b0f17; margin: 0; padding: 20px; color: #eef2ff; }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid #232a36; padding-bottom: 8px; }
+        .tab-btn { background: #11161f; border: 1px solid #2A3346; border-radius: 40px; padding: 10px 24px; font-weight: 600; cursor: pointer; color: #9aa9c7; transition: 0.2s; }
+        .tab-btn.active { background: #F59E0B; border-color: #F59E0B; color: #0b0f17; }
+        .tab-pane { display: none; animation: fade 0.2s ease; }
+        .tab-pane.active { display: block; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .card { background: #11161f; border-radius: 32px; padding: 20px 24px; border: 1px solid #232a36; margin-bottom: 24px; }
+        .card h2 { font-size: 1.3rem; margin-top: 0; margin-bottom: 1rem; }
+        .grid-2col { display: flex; gap: 24px; flex-wrap: wrap; }
+        .grid-2col .card { flex: 1; min-width: 280px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid #232a36; }
+        th { color: #9aa9c7; }
+        .badge-profit { color: #3BCA8C; font-weight: 600; }
+        .badge-loss { color: #F97373; font-weight: 600; }
+        input, select, button, textarea { background: #0E121B; border: 1px solid #2A3346; border-radius: 20px; padding: 10px 14px; color: #F0F4FF; font-size: 0.85rem; outline: none; }
+        button { background: #1F2A3E; cursor: pointer; }
+        button:hover { background: #2d3a54; }
+        .btn-primary { background: #F59E0B; border-color: #F59E0B; color: #0b0f17; font-weight: bold; }
+        .stats-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: #0a0f17; border-radius: 24px; padding: 12px 16px; flex: 1; text-align: center; }
+        .stat-label { font-size: 0.7rem; text-transform: uppercase; color: #7c8aa8; }
+        .stat-value { font-size: 1.7rem; font-weight: 700; }
+        .insight { background: #0E121B; border-radius: 20px; padding: 16px; margin-top: 20px; border-left: 4px solid #F59E0B; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .tv-icon { background: #1F2A3E; padding: 4px 8px; border-radius: 16px; font-size: 0.7rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .tv-icon:hover { background: #3B82F6; }
+        .capital-inputs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+        .capital-inputs input { flex: 1; }
+        .chart-container { height: 300px; width: 100%; margin-top: 16px; }
+        .psycho-table select, .psycho-table input { width: 100%; padding: 4px 6px; font-size: 0.75rem; }
+        .psycho-table .checkbox-cell { text-align: center; }
+        .week-selector { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+        .rules-list { padding-left: 20px; }
+        .rules-list li { margin: 8px 0; }
+        .notes-area { width: 100%; min-height: 120px; background: #0E121B; border-radius: 24px; padding: 12px; }
+        .useful-links a { display: inline-block; background: #1F2A3E; padding: 8px 16px; border-radius: 40px; text-decoration: none; color: #eef2ff; margin: 4px; }
+        .delete-btn { background: none; border: none; color: #F97373; cursor: pointer; }
+        .form-actions { display: flex; gap: 12px; margin-top: 16px; }
+        .report-table { font-size: 0.8rem; width: 100%; }
+        .coach-card { background: #0E121B; border-radius: 24px; padding: 16px; margin-top: 16px; }
+        .prediction-card { text-align: center; padding: 20px; border-radius: 32px; background: #0E121B; margin-top: 16px; }
+        .session-stat { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .session-card { background: #0a0f17; border-radius: 24px; padding: 12px; flex: 1; text-align: center; }
+        .smart-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 20px; }
+        .smart-filter > div { flex: 1; min-width: 120px; }
+        .dd-chart { height: 200px; margin-top: 16px; }
+        .mistake-table td, .mistake-table th { vertical-align: top; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🚀 FANILU SS | Торговый дневник V14.1</h1>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="diary">📒 Дневник</button>
+        <button class="tab-btn" data-tab="reports">📈 Отчёты</button>
+        <button class="tab-btn" data-tab="sessions">🌍 Сессии</button>
+        <button class="tab-btn" data-tab="drawdown">📉 Просадка</button>
+        <button class="tab-btn" data-tab="prediction">🔮 Прогноз</button>
+        <button class="tab-btn" data-tab="coach">🧠 Тренер</button>
+        <button class="tab-btn" data-tab="mistakes">📝 Ошибки</button>
+        <button class="tab-btn" data-tab="psycho">🧘 Психология</button>
+        <button class="tab-btn" data-tab="risk">⚖️ Риск</button>
+        <button class="tab-btn" data-tab="rules">📜 Правила</button>
+        <button class="tab-btn" data-tab="tools">🔧 Заметки</button>
+    </div>
+
+    <!-- ========== ДНЕВНИК ========== -->
+    <div id="diary" class="tab-pane active">
+        <div class="card">
+            <h2>💰 Управление капиталом</h2>
+            <div class="capital-inputs">
+                <input type="number" id="initialBalance" placeholder="Начальный депозит ($)" value="200" step="10">
+                <input type="number" id="monthlyDeposit" placeholder="Ежемесячное довложение ($)" value="100" step="10">
+                <input type="date" id="firstDepositDate" value="2025-01-01">
+            </div>
+            <div class="chart-container"><canvas id="equityChart"></canvas></div>
+        </div>
+        <div class="grid-2col">
+            <div class="card">
+                <h2>✍️ Новая сделка</h2>
+                <div class="filter-bar">
+                    <select id="tradeDirection"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select>
+                    <input type="text" id="tradePair" placeholder="EURUSD, NAS100..." value="EURUSD">
+                </div>
+                <div class="filter-bar">
+                    <input type="number" id="entryPrice" placeholder="Цена входа" step="any">
+                    <input type="number" id="exitPrice" placeholder="Цена выхода" step="any">
+                </div>
+                <div class="filter-bar">
+                    <input type="number" id="positionSize" placeholder="Объём (лоты)" step="0.01">
+                    <input type="number" id="swapCommission" placeholder="Своп/комиссия" step="any" value="0">
+                </div>
+                <div class="filter-bar">
+                    <input type="number" id="stopLoss" placeholder="Стоп (пункты)" step="any">
+                    <input type="number" id="takeProfit" placeholder="Тейк (пункты)" step="any">
+                </div>
+                <div class="filter-bar">
+                    <input type="date" id="tradeDate" style="width: auto;">
+                </div>
+                <div class="filter-bar">
+                    <select id="tradeSession">
+                        <option value="Asia">🌏 Азиатская (Asia)</option>
+                        <option value="London" selected>🇬🇧 Лондонская (London)</option>
+                        <option value="US">🇺🇸 Американская (US)</option>
+                    </select>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="font-weight:500;">🔗 Ссылки на TradingView (4 ТФ)</div>
+                    <div class="filter-bar">
+                        <input type="url" id="tvLink0" placeholder="TF1" style="flex:1;">
+                        <input type="url" id="tvLink1" placeholder="TF2" style="flex:1;">
+                    </div>
+                    <div class="filter-bar">
+                        <input type="url" id="tvLink2" placeholder="TF3" style="flex:1;">
+                        <input type="url" id="tvLink3" placeholder="TF4" style="flex:1;">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button id="addTradeBtn" class="btn-primary">➕ Добавить сделку</button>
+                    <button id="clearFormBtn" style="background:#334155;">🧹 Очистить форму</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>📊 Ключевые метрики</h2>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Всего сделок</div><div class="stat-value" id="totalTrades">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Профит-фактор</div><div class="stat-value" id="profitFactor">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Winrate %</div><div class="stat-value" id="winrate">0%</div></div>
+                    <div class="stat-card"><div class="stat-label">Чистый профит</div><div class="stat-value" id="netProfit">$0</div></div>
+                    <div class="stat-card"><div class="stat-label">Средняя RR</div><div class="stat-value" id="avgRR">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Тек. баланс</div><div class="stat-value" id="currentBalance">$0</div></div>
+                </div>
+                <div class="insight" id="aiInsight">🤖 AI-анализ: добавьте сделки</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="flex-between"><h2>📋 История сделок</h2><div><button id="exportBtn">📎 Экспорт CSV</button> <button id="importBtnTrigger">📂 Импорт CSV</button> <button id="downloadTemplateBtn">📄 Шаблон CSV</button> <input type="file" id="importFile" style="display:none"> <button id="clearAllBtn">🗑 Очистить всё</button></div></div>
+            <div class="smart-filter">
+                <div><input type="text" id="smartPair" placeholder="Инструмент"></div>
+                <div><select id="smartDirection"><option value="">Любое напр.</option><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></div>
+                <div><select id="smartSession"><option value="">Любая сессия</option><option value="Asia">Азиатская</option><option value="London">Лондонская</option><option value="US">Американская</option></select></div>
+                <div><input type="date" id="smartDateFrom" placeholder="С даты"></div>
+                <div><input type="date" id="smartDateTo" placeholder="По дату"></div>
+                <div><select id="smartProfit"><option value="">Любая прибыль</option><option value="profit">Прибыльные</option><option value="loss">Убыточные</option></select></div>
+            </div>
+            <div style="display: flex; gap: 12px; margin-bottom: 20px;"><button id="smartFilterBtn" class="btn-primary">🔍 Применить</button><button id="smartResetBtn">Сбросить</button></div>
+            <div style="overflow-x: auto;"><table id="tradesTable"><thead><tr><th>Дата</th><th>Пара</th><th>Напр.</th><th>Сессия</th><th>Вход</th><th>Выход</th><th>Объём</th><th>Прибыль $</th><th>Стоп</th><th>Тейк</th><th>TV</th><th></th></tr></thead><tbody id="tradesBody"><tr><td colspan="12">Нет сделок</td></tr></tbody></table></div>
+        </div>
+    </div>
+
+    <!-- ========== ОТЧЁТЫ ========== -->
+    <div id="reports" class="tab-pane">
+        <div class="card"><h2>📈 Ежемесячная статистика</h2><div style="overflow-x: auto;"><table class="report-table" id="monthlyReportTable"><thead><tr><th>Месяц</th><th>Сделок</th><th>Прибыль ($)</th><th>Профит-фактор</th><th>Winrate</th></tr></thead><tbody id="monthlyReportBody"></tbody></tr></div></div>
+        <div class="grid-2col"><div class="card"><h2>📊 По инструментам</h2><table class="report-table" id="pairReportTable"><thead><tr><th>Инструмент</th><th>Сделок</th><th>Прибыль ($)</th><th>Winrate</th></tr></thead><tbody id="pairReportBody"></tbody></table></div><div class="card"><h2>🔄 По направлениям</h2><table class="report-table" id="dirReportTable"><thead><tr><th>Направление</th><th>Сделок</th><th>Прибыль ($)</th><th>Winrate</th></tr></thead><tbody id="dirReportBody"></tbody></table></div></div>
+    </div>
+
+    <!-- ========== СЕССИИ ========== -->
+    <div id="sessions" class="tab-pane"><div class="card"><h2>🌍 Статистика по сессиям</h2><div class="session-stat" id="sessionStats"></div><div class="insight" id="sessionAdvice"></div></div></div>
+
+    <!-- ========== ПРОСАДКА ========== -->
+    <div id="drawdown" class="tab-pane"><div class="card"><h2>📉 Максимальная просадка</h2><div class="stats-grid"><div class="stat-card"><div class="stat-label">Макс. просадка ($)</div><div class="stat-value" id="maxDDValue">$0</div></div><div class="stat-card"><div class="stat-label">Макс. просадка (%)</div><div class="stat-value" id="maxDDPerc">0%</div></div><div class="stat-card"><div class="stat-label">Текущая просадка</div><div class="stat-value" id="currentDD">0%</div></div></div><div class="chart-container dd-chart"><canvas id="drawdownChart"></canvas></div></div></div>
+
+    <!-- ========== ПРОГНОЗ ========== -->
+    <div id="prediction" class="tab-pane"><div class="card"><h2>🔮 Прогноз вероятности успеха</h2><div class="filter-bar"><select id="predDirection"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select><input type="text" id="predPair" placeholder="Инструмент" value="EURUSD"><input type="time" id="predTime" value="12:00"><select id="predWeekday"><option value="0">Вс</option><option value="1">Пн</option><option value="2">Вт</option><option value="3">Ср</option><option value="4">Чт</option><option value="5">Пт</option><option value="6">Сб</option></select></div><div id="predictionResult" class="prediction-card">Заполните параметры</div><button id="calcPredictionBtn" class="btn-primary">Рассчитать</button></div></div>
+
+    <!-- ========== ТРЕНЕР ========== -->
+    <div id="coach" class="tab-pane"><div class="card"><h2>🧠 AI-тренер</h2><div id="coachAdvice" class="coach-card">Анализируем...</div></div><div class="card"><h2>Сводка психологии</h2><table class="report-table" id="psychoSummaryTable"><thead><tr><th>Неделя</th><th>День</th><th>Спокойствие</th><th>Сон</th><th>Нарушил</th><th>Эмоции</th></td></thead><tbody id="psychoSummaryBody"></tbody></table></div></div>
+
+    <!-- ========== ОШИБКИ ========== -->
+    <div id="mistakes" class="tab-pane">
+        <div class="card">
+            <div class="flex-between"><h2>📝 Журнал ошибок</h2><div><button id="exportMistakesBtn" class="btn-primary">📎 Экспорт CSV</button><button id="importMistakesBtn">📂 Импорт CSV</button><input type="file" id="importMistakesFile" style="display:none"></div></div>
+            <div class="filter-bar">
+                <input type="date" id="mistakeDate" placeholder="Дата">
+                <input type="text" id="mistakeDesc" placeholder="Ошибка">
+                <input type="text" id="mistakeReason" placeholder="Причина">
+                <input type="text" id="mistakeLoss" placeholder="Убыток ($)">
+                <input type="url" id="mistakeScreenshot" placeholder="Скриншот">
+                <button id="addMistakeBtn" class="btn-primary">➕ Добавить</button>
+            </div>
+            <div style="overflow-x: auto;"><table class="mistake-table" id="mistakesTable"><thead><tr><th>Дата</th><th>Ошибка</th><th>Причина</th><th>Убыток ($)</th><th>Скриншот</th><th>Действия</th></tr></thead><tbody id="mistakesBody"><tr><td colspan="6">Нет записей</td></tr></tbody></table></div>
+            <div class="insight">💡 Ошибки из психологии (галочка «Нарушил правила») добавляются автоматически.</div>
+        </div>
+    </div>
+
+    <!-- ========== ПСИХОЛОГИЯ ========== -->
+    <div id="psycho" class="tab-pane"><div class="card"><h2>🧠 Ежедневный чек-лист</h2><div class="week-selector"><label>Неделя: <input type="week" id="weekPicker" value="2025-W15"></label><button id="resetPsychoBtn" class="btn-primary" style="background:#334155;">Сбросить</button></div><table class="psycho-table" id="psychoTable"><thead><tr><th>День</th><th>Спокойствие (0–5)</th><th>Нарушил правила?</th><th>Эмоции</th><th>Сон (0–5)</th><th>Заметки</th></tr></thead><tbody id="psychoBody"></tbody></table></div></div>
+
+    <!-- ========== РИСК ========== -->
+    <div id="risk" class="tab-pane"><div class="card"><h2>⚖️ Калькулятор риска</h2><div class="capital-inputs"><input type="number" id="riskBalance" placeholder="Депозит ($)" value="1000"><input type="number" id="riskPercent" placeholder="Риск %" value="0.5"><input type="number" id="stopPips" placeholder="Стоп (пункты)" value="20"><input type="number" id="tickValue" placeholder="Стоимость пункта" value="10"></div><div class="stat-card"><div class="stat-label">Объём (лоты)</div><div class="stat-value" id="riskVolume">0.000</div></div><div class="insight">📘 EURUSD → $10, NAS100 → ~$1</div></div></div>
+
+    <!-- ========== ПРАВИЛА ========== -->
+    <div id="rules" class="tab-pane"><div class="card"><h2>📜 Железные правила</h2><ul class="rules-list"><li>Риск 0.5–1%</li><li>Макс 3 сделки/день</li><li>Дневная просадка 6% → стоп</li><li>Месячная просадка 15% → стоп</li><li>RR ≥ 1:2</li><li>Только Three Tap Setup</li><li>Довложение $100/мес</li></ul></div></div>
+
+    <!-- ========== ЗАМЕТКИ ========== -->
+    <div id="tools" class="tab-pane"><div class="grid-2col"><div class="card"><h2>🔗 Быстрые ссылки</h2><div class="useful-links"><a href="https://www.tradingview.com/chart" target="_blank">📈 TradingView</a><a href="https://www.forexfactory.com/calendar" target="_blank">📅 Forex Factory</a><a href="https://www.investing.com/economic-calendar/" target="_blank">🗓️ Investing.com</a></div><div style="margin-top:24px;"><h3>📝 Заметки</h3><textarea id="userNotes" class="notes-area" placeholder="Ваши заметки..."></textarea><button id="saveNotesBtn">💾 Сохранить</button></div></div><div class="card"><h2>🎯 Прогресс к цели</h2><progress id="progressBar" value="0" max="100000" style="width:100%; height:20px;"></progress><div id="progressText"></div></div></div></div>
+</div>
+
+<script>
+    // ---------- ГЛОБАЛЬНЫЕ ДАННЫЕ ----------
+    let trades = [];
+    let equityChart = null, drawdownChart = null;
+    let initialBalance = 200, monthlyDeposit = 100, firstDepositDate = "2025-01-01";
+    let psychoData = {};
+    let mistakes = [];
+    const days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+
+    // ---------- ФИНАНСОВЫЕ ФУНКЦИИ ----------
+    function getPointValue(pair, size) {
+        const p = pair.toUpperCase();
+        if (p.includes("NAS") || p.includes("US30") || p.includes("SPX") || p.includes("NDX")) return size * 1.0;
+        if (p.includes("XAU") || p.includes("GOLD")) return size * 1.0;
+        return size * 10.0;
+    }
+    function getPointStep(pair) {
+        const p = pair.toUpperCase();
+        if (p.includes("NAS") || p.includes("US30") || p.includes("SPX")) return 1.0;
+        if (p.includes("XAU") || p.includes("GOLD")) return 0.01;
+        return 0.0001;
+    }
+    function calculateProfit(trade) {
+        let pips = (trade.direction === "LONG") ? (trade.exit - trade.entry) : (trade.entry - trade.exit);
+        pips /= getPointStep(trade.pair);
+        return pips * getPointValue(trade.pair, trade.size) - (trade.swap || 0);
+    }
+    function getPips(trade) {
+        let pips = (trade.direction === "LONG") ? (trade.exit - trade.entry) : (trade.entry - trade.exit);
+        return pips / getPointStep(trade.pair);
+    }
+    function computeRR(trade) {
+        if (!trade.stopPips || trade.stopPips === 0) return 0;
+        let reward = trade.tpPips || (Math.abs(trade.exit - trade.entry) / getPointStep(trade.pair));
+        return (reward / trade.stopPips);
+    }
+    function getSessionFromTrade(trade) {
+        if (trade.session) return trade.session;
+        const hour = new Date(trade.date + "T12:00:00").getUTCHours();
+        if (hour >= 0 && hour < 8) return "Asia";
+        if (hour >= 8 && hour < 16) return "London";
+        return "US";
+    }
+    function computeEquityCurve() {
+        const sorted = [...trades].sort((a,b)=>new Date(a.date)-new Date(b.date));
+        let start = new Date(firstDepositDate);
+        if (sorted.length && new Date(sorted[0].date) < start) start = new Date(sorted[0].date);
+        let end = new Date();
+        if (sorted.length) end = new Date(sorted[sorted.length-1].date);
+        let events = [];
+        for (let t of sorted) events.push({date: new Date(t.date), type:'trade', profit: calculateProfit(t)});
+        let depositMap = new Map();
+        let cur = new Date(firstDepositDate);
+        while (cur <= end) {
+            let key = cur.toISOString().substring(0,7);
+            depositMap.set(key, (depositMap.get(key)||0) + monthlyDeposit);
+            cur.setMonth(cur.getMonth()+1);
+        }
+        for (let [ym, amount] of depositMap) {
+            let d = new Date(ym+"-01");
+            if (d >= start && d <= end) events.push({date:d, type:'deposit', amount});
+        }
+        events.sort((a,b)=>a.date-b.date);
+        let balance = initialBalance;
+        let points = [{date:start, balance}];
+        for (let ev of events) {
+            if (ev.type === 'deposit') balance += ev.amount;
+            else balance += ev.profit;
+            points.push({date:ev.date, balance});
+        }
+        if (points.length===0 || points[points.length-1].date.toDateString() !== new Date().toDateString())
+            points.push({date:new Date(), balance});
+        return points;
+    }
+    function updateEquityChart() {
+        const points = computeEquityCurve();
+        const ctx = document.getElementById('equityChart').getContext('2d');
+        if (equityChart) equityChart.destroy();
+        if (!points.length) return;
+        equityChart = new Chart(ctx, {
+            type: 'line',
+            data: { datasets: [{ label: 'Депозит ($)', data: points.map(p=>({x:p.date, y:p.balance})), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, pointRadius: 3 }] },
+            options: { responsive: true, scales: { x: { type: 'time', time: { unit: 'day' } }, y: { title: { display: true, text: 'Баланс ($)' } } } }
+        });
+        const last = points[points.length-1];
+        document.getElementById("currentBalance").innerText = "$" + (last ? last.balance.toFixed(2) : initialBalance.toFixed(2));
+        updateProgressBar();
+    }
+    function updateProgressBar() {
+        const points = computeEquityCurve();
+        const cur = points.length ? points[points.length-1].balance : initialBalance;
+        const percent = (cur/100000)*100;
+        const bar = document.getElementById("progressBar");
+        if (bar) bar.value = cur;
+        const textDiv = document.getElementById("progressText");
+        if (textDiv) textDiv.innerHTML = `${cur.toFixed(2)}$ из 100000$ (${percent.toFixed(2)}%)`;
+    }
+    function computeStats() {
+        let total = trades.length, grossProfit=0, grossLoss=0, wins=0, net=0;
+        let sumRR = 0, rrCount = 0;
+        for (let t of trades) {
+            let profit = calculateProfit(t);
+            net += profit;
+            if (profit > 0) { grossProfit += profit; wins++; }
+            else grossLoss += Math.abs(profit);
+            let rr = computeRR(t);
+            if (rr > 0 && t.stopPips) { sumRR += rr; rrCount++; }
+        }
+        let pf = grossLoss === 0 ? (grossProfit > 0 ? grossProfit : 0) : grossProfit / grossLoss;
+        let winrate = total === 0 ? 0 : (wins / total) * 100;
+        let avgRR = rrCount === 0 ? 0 : sumRR / rrCount;
+        return { total, pf, winrate, net, avgRR };
+    }
+
+    // AI-анализ для ключевых метрик
+    function generateAIInsight() {
+        const stats = computeStats();
+        if (stats.total === 0) {
+            document.getElementById("aiInsight").innerHTML = "🤖 Добавьте сделки для анализа.";
+            return;
+        }
+        let advice = "";
+        if (stats.pf < 1) advice = "⚠️ Профит-фактор <1 – стратегия убыточная. Проверьте фильтрацию входов.";
+        else if (stats.pf > 1.5) advice = "✅ Отличный профит-фактор! Продолжайте в том же духе.";
+        else advice = "📈 Профит-фактор в норме, но можно улучшить.";
+        if (stats.winrate < 35 && stats.total > 5) advice += " Низкий винрейт – возможно, вы входите против тренда.";
+        else if (stats.winrate > 60) advice += " Высокий винрейт – не забывайте про риск-менеджмент.";
+        if (stats.avgRR < 1.2 && stats.total > 5) advice += " Среднее RR низкое. Цельтесь минимум 1:2.";
+        document.getElementById("aiInsight").innerHTML = `🤖 <strong>AI-анализ:</strong> ${advice}<br><small>Сделок: ${stats.total} | PF: ${stats.pf.toFixed(2)} | Win: ${stats.winrate.toFixed(1)}%</small>`;
+    }
+
+    // Фильтр и таблица
+    let currentFilter = { pair:"", direction:"", session:"", dateFrom:"", dateTo:"", profit:"" };
+    function applySmartFilter() {
+        currentFilter.pair = document.getElementById("smartPair").value.toLowerCase();
+        currentFilter.direction = document.getElementById("smartDirection").value;
+        currentFilter.session = document.getElementById("smartSession").value;
+        currentFilter.dateFrom = document.getElementById("smartDateFrom").value;
+        currentFilter.dateTo = document.getElementById("smartDateTo").value;
+        currentFilter.profit = document.getElementById("smartProfit").value;
+        renderDiary();
+    }
+    function resetSmartFilter() {
+        document.getElementById("smartPair").value = "";
+        document.getElementById("smartDirection").value = "";
+        document.getElementById("smartSession").value = "";
+        document.getElementById("smartDateFrom").value = "";
+        document.getElementById("smartDateTo").value = "";
+        document.getElementById("smartProfit").value = "";
+        currentFilter = { pair:"", direction:"", session:"", dateFrom:"", dateTo:"", profit:"" };
+        renderDiary();
+    }
+    function renderDiary() {
+        const stats = computeStats();
+        document.getElementById("totalTrades").innerText = stats.total;
+        document.getElementById("profitFactor").innerText = stats.pf.toFixed(2);
+        document.getElementById("winrate").innerText = stats.winrate.toFixed(1)+"%";
+        document.getElementById("netProfit").innerText = "$"+stats.net.toFixed(2);
+        document.getElementById("avgRR").innerText = stats.avgRR.toFixed(2);
+        let filtered = [...trades];
+        if (currentFilter.pair) filtered = filtered.filter(t=>t.pair.toLowerCase().includes(currentFilter.pair));
+        if (currentFilter.direction) filtered = filtered.filter(t=>t.direction === currentFilter.direction);
+        if (currentFilter.session) filtered = filtered.filter(t=>getSessionFromTrade(t) === currentFilter.session);
+        if (currentFilter.dateFrom) filtered = filtered.filter(t=>t.date >= currentFilter.dateFrom);
+        if (currentFilter.dateTo) filtered = filtered.filter(t=>t.date <= currentFilter.dateTo);
+        if (currentFilter.profit === "profit") filtered = filtered.filter(t=>calculateProfit(t)>0);
+        if (currentFilter.profit === "loss") filtered = filtered.filter(t=>calculateProfit(t)<=0);
+        const tbody = document.getElementById("tradesBody");
+        if (!filtered.length) tbody.innerHTML = "<tr><td colspan='12'>Нет сделок</td></tr>";
+        else {
+            tbody.innerHTML = filtered.map(t => {
+                const profit = calculateProfit(t);
+                const session = getSessionFromTrade(t);
+                const tvLinks = t.tvLinks || [null,null,null,null];
+                const tvIcons = tvLinks.map((l,i)=> l ? `<span class="tv-icon" data-tvlink="${l}">TF${i+1}</span>` : '').join(' ');
+                return `<tr>
+                    <td>${t.date}</td>
+                    <td>${t.pair}</td>
+                    <td>${t.direction}</td>
+                    <td>${session}</td>
+                    <td>${t.entry}</td>
+                    <td>${t.exit}</td>
+                    <td>${t.size}</td>
+                    <td class="${profit>=0?'badge-profit':'badge-loss'}">$${profit.toFixed(2)}</td>
+                    <td>${t.stopPips||'-'}</td>
+                    <td>${t.tpPips||'-'}</td>
+                    <td>${tvIcons||'—'}</td>
+                    <td><button class="delete-btn" data-id="${t.id}">✖</button></td>
+                </tr>`;
+            }).join('');
+        }
+        document.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', (e) => { const id = parseInt(btn.dataset.id); trades = trades.filter(t=>t.id!==id); saveAllData(); renderDiary(); updateEquityChart(); generateReports(); updateSessionStats(); updateDrawdownStats(); generateCoachAdvice(); generateAIInsight(); }));
+        document.querySelectorAll('.tv-icon').forEach(icon => icon.addEventListener('click', (e) => { const link = icon.dataset.tvlink; if(link) window.open(link,'_blank'); }));
+        generateAIInsight();
+    }
+
+    // Отчёты, сессии, просадка, психология, тренер, ошибки (коды аналогичны предыдущим, я их сокращу, но оставлю рабочими)
+    function generateReports() {
+        const monthly = new Map();
+        for (let t of trades) {
+            const d = new Date(t.date);
+            const key = `${d.getFullYear()}-${d.getMonth()+1}`;
+            if (!monthly.has(key)) monthly.set(key, { total:0, profit:0, wins:0, loss:0 });
+            const m = monthly.get(key);
+            m.total++;
+            const profit = calculateProfit(t);
+            m.profit += profit;
+            if (profit>0) m.wins++; else m.loss++;
+        }
+        const monthlyBody = document.getElementById("monthlyReportBody");
+        if (monthlyBody) {
+            monthlyBody.innerHTML = "";
+            for (let [k,v] of [...monthly.entries()].sort()) {
+                const wr = v.total ? (v.wins/v.total*100).toFixed(1) : 0;
+                const pf = v.loss ? (v.profit>0?v.profit/v.loss:0) : v.profit;
+                monthlyBody.innerHTML += `<tr><td>${k}</td><td>${v.total}</td><td>$${v.profit.toFixed(2)}</td><td>${pf.toFixed(2)}</td><td>${wr}%</td></tr>`;
+            }
+        }
+        const pairMap = new Map();
+        for (let t of trades) {
+            const p = t.pair;
+            if (!pairMap.has(p)) pairMap.set(p, { total:0, profit:0, wins:0 });
+            const v = pairMap.get(p);
+            v.total++;
+            const profit = calculateProfit(t);
+            v.profit += profit;
+            if (profit>0) v.wins++;
+        }
+        const pairBody = document.getElementById("pairReportBody");
+        if (pairBody) {
+            pairBody.innerHTML = "";
+            for (let [p,v] of pairMap) {
+                const wr = v.total ? (v.wins/v.total*100).toFixed(1) : 0;
+                pairBody.innerHTML += `<tr><td>${p}</td><td>${v.total}</td><td>$${v.profit.toFixed(2)}</td><td>${wr}%</td></tr>`;
+            }
+        }
+        const dirMap = new Map([['LONG',{total:0,profit:0,wins:0}],['SHORT',{total:0,profit:0,wins:0}]]);
+        for (let t of trades) {
+            const v = dirMap.get(t.direction);
+            v.total++;
+            const profit = calculateProfit(t);
+            v.profit += profit;
+            if (profit>0) v.wins++;
+        }
+        const dirBody = document.getElementById("dirReportBody");
+        if (dirBody) {
+            dirBody.innerHTML = "<thead><tr><th>Направление</th><th>Сделок</th><th>Прибыль ($)</th><th>Winrate</th></tr></thead><tbody>";
+            for (let [d,v] of dirMap) {
+                const wr = v.total ? (v.wins/v.total*100).toFixed(1) : 0;
+                dirBody.innerHTML += `<tr><td>${d}</td><td>${v.total}</td><td>$${v.profit.toFixed(2)}</td><td>${wr}%</td></tr>`;
+            }
+            dirBody.innerHTML += "</tbody>";
+        }
+    }
+    function updateSessionStats() {
+        const sess = { Asia:{total:0,profit:0,wins:0}, London:{total:0,profit:0,wins:0}, US:{total:0,profit:0,wins:0} };
+        for (let t of trades) {
+            const s = getSessionFromTrade(t);
+            const profit = calculateProfit(t);
+            sess[s].total++;
+            sess[s].profit += profit;
+            if (profit>0) sess[s].wins++;
+        }
+        const container = document.getElementById("sessionStats");
+        if (container) {
+            container.innerHTML = "";
+            for (let [name, data] of Object.entries(sess)) {
+                const wr = data.total ? (data.wins/data.total*100).toFixed(1) : 0;
+                const avg = data.total ? (data.profit/data.total).toFixed(2) : 0;
+                container.innerHTML += `<div class="session-card"><strong>${name}</strong><div>Сделок: ${data.total}</div><div>Прибыль: $${data.profit.toFixed(2)}</div><div>Winrate: ${wr}%</div><div>Ср.прибыль: $${avg}</div></div>`;
+            }
+        }
+        const best = Object.entries(sess).sort((a,b)=>b[1].profit - a[1].profit)[0];
+        if (best) document.getElementById("sessionAdvice").innerHTML = `📈 Лучшая сессия: ${best[0]}. Прибыль $${best[1].profit.toFixed(2)}. Старайтесь торговать в это время.`;
+    }
+    function computeDrawdown() {
+        const points = computeEquityCurve();
+        let maxDD = 0, peak = points[0].balance, ddVals = [];
+        for (let p of points) {
+            if (p.balance > peak) peak = p.balance;
+            const dd = (peak - p.balance);
+            const ddPerc = (dd/peak)*100;
+            if (dd > maxDD) maxDD = dd;
+            ddVals.push({date:p.date, ddPercent: ddPerc});
+        }
+        const curPeak = Math.max(...points.map(p=>p.balance));
+        const curEq = points[points.length-1].balance;
+        const curDD = ((curPeak - curEq)/curPeak*100).toFixed(2);
+        return { maxDD, maxDDPerc: (maxDD/peak*100).toFixed(2), currentDD: curDD, ddVals };
+    }
+    function updateDrawdownStats() {
+        const dd = computeDrawdown();
+        document.getElementById("maxDDValue").innerText = `$${dd.maxDD.toFixed(2)}`;
+        document.getElementById("maxDDPerc").innerText = `${dd.maxDDPerc}%`;
+        document.getElementById("currentDD").innerText = `${dd.currentDD}%`;
+        const ctx = document.getElementById('drawdownChart').getContext('2d');
+        if (drawdownChart) drawdownChart.destroy();
+        drawdownChart = new Chart(ctx, {
+            type: 'line',
+            data: { datasets: [{ label: 'Просадка (%)', data: dd.ddVals.map(p=>({x:p.date, y:p.ddPercent})), borderColor: '#F97373', fill: false, pointRadius: 2 }] },
+            options: { responsive: true, scales: { x: { type: 'time', time: { unit: 'day' } }, y: { title: { display: true, text: 'Просадка (%)' } } } }
+        });
+    }
+
+    // Психология и AI-тренер
+    function renderPsychoTable() {
+        const weekId = document.getElementById("weekPicker").value;
+        if (!psychoData[weekId]) psychoData[weekId] = {};
+        const week = psychoData[weekId];
+        const tbody = document.getElementById("psychoBody");
+        tbody.innerHTML = "";
+        for (let i=0; i<days.length; i++) {
+            const day = days[i];
+            if (!week[day]) week[day] = { calm:3, ruleBroken:false, emotions:"", sleep:3, notes:"" };
+            const e = week[day];
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${day}</td>
+                <td><select class="psycho-calm">${[0,1,2,3,4,5].map(v=>`<option value="${v}" ${e.calm===v?'selected':''}>${v}</option>`).join('')}</select></td>
+                <td class="checkbox-cell"><input type="checkbox" class="psycho-rule" ${e.ruleBroken?'checked':''}></td>
+                <td><input type="text" class="psycho-emotions" value="${e.emotions||''}" placeholder="азарт, страх..."></td>
+                <td><select class="psycho-sleep">${[0,1,2,3,4,5].map(v=>`<option value="${v}" ${e.sleep===v?'selected':''}>${v}</option>`).join('')}</select></td>
+                <td><input type="text" class="psycho-notes" value="${e.notes||''}" placeholder="заметки"></td>`;
+            tbody.appendChild(tr);
+            tr.querySelector(".psycho-calm").addEventListener("change", (ev) => { e.calm = parseInt(ev.target.value); saveAllData(); generateCoachAdvice(); autoAddMistakeFromPsycho(day, weekId); });
+            tr.querySelector(".psycho-rule").addEventListener("change", (ev) => { e.ruleBroken = ev.target.checked; saveAllData(); generateCoachAdvice(); autoAddMistakeFromPsycho(day, weekId); });
+            tr.querySelector(".psycho-emotions").addEventListener("change", (ev) => { e.emotions = ev.target.value; saveAllData(); generateCoachAdvice(); });
+            tr.querySelector(".psycho-sleep").addEventListener("change", (ev) => { e.sleep = parseInt(ev.target.value); saveAllData(); generateCoachAdvice(); });
+            tr.querySelector(".psycho-notes").addEventListener("change", (ev) => { e.notes = ev.target.value; saveAllData(); });
+        }
+    }
+    function resetPsychoWeek() {
+        const w = document.getElementById("weekPicker").value;
+        if (confirm("Сбросить неделю?")) { psychoData[w] = {}; renderPsychoTable(); saveAllData(); generateCoachAdvice(); }
+    }
+    function generateCoachAdvice() {
+        let entries = [];
+        for (let w in psychoData) for (let d in psychoData[w]) entries.push(psychoData[w][d]);
+        if (entries.length === 0) { document.getElementById("coachAdvice").innerHTML = "Нет данных."; return; }
+        const recent = entries.slice(-7);
+        const avgCalm = recent.reduce((s,e)=>s+e.calm,0)/recent.length;
+        const avgSleep = recent.reduce((s,e)=>s+e.sleep,0)/recent.length;
+        const ruleBreaks = recent.filter(e=>e.ruleBroken).length;
+        let advice = "";
+        if (avgSleep < 3) advice += "😴 Мало сна. Уменьши риск. ";
+        if (avgCalm < 3) advice += "🧘 Низкое спокойствие. Сделай паузу. ";
+        if (ruleBreaks > 2) advice += `⚠️ Нарушил правила ${ruleBreaks} раз. `;
+        if (advice === "") advice = "Психологический профиль стабилен.";
+        document.getElementById("coachAdvice").innerHTML = `<div class="coach-advice">🤖 Совет:</div> ${advice}`;
+        const summaryBody = document.getElementById("psychoSummaryBody");
+        if (summaryBody) {
+            summaryBody.innerHTML = "";
+            const all = [];
+            for (let w in psychoData) for (let d in psychoData[w]) all.push({week:w, day:d, ...psychoData[w][d]});
+            all.sort((a,b)=>b.week.localeCompare(a.week)).slice(0,14).forEach(e => {
+                summaryBody.innerHTML += `<tr><td>${e.week}</td><td>${e.day}</td><td>${e.calm}</td><td>${e.sleep}</td><td>${e.ruleBroken?'Да':'Нет'}</td><td>${e.emotions||'—'}</td></tr>`;
+            });
+        }
+    }
+    function autoAddMistakeFromPsycho(day, weekId) {
+        const week = psychoData[weekId];
+        if (!week[day] || !week[day].ruleBroken) return;
+        const existing = mistakes.find(m => m.date === `${weekId}-${day}`);
+        if (!existing) {
+            mistakes.push({ id: Date.now(), date: `${weekId}-${day}`, description: `[Авто] Нарушение правил в ${day}`, reason: "Из психологического чек-листа", loss: 0, screenshot: "" });
+            saveAllData();
+            renderMistakes();
+        }
+    }
+
+    // Ошибки
+    function renderMistakes() {
+        const tbody = document.getElementById("mistakesBody");
+        if (!mistakes.length) { tbody.innerHTML = "<tr><td colspan='6'>Нет записей</td></tr>"; return; }
+        tbody.innerHTML = mistakes.map(m => `
+            <tr>
+                <td>${m.date}</td>
+                <td>${m.description}</td>
+                <td>${m.reason}</td>
+                <td>${m.loss ? `$${m.loss}` : '—'}</td>
+                <td>${m.screenshot ? `<a href="${m.screenshot}" target="_blank">📷</a>` : '—'}</td>
+                <td><button class="delete-mistake" data-id="${m.id}">✖</button></td>
+            </tr>
+        `).join('');
+        document.querySelectorAll('.delete-mistake').forEach(btn => btn.addEventListener('click', (e) => {
+            const id = parseInt(btn.dataset.id);
+            mistakes = mistakes.filter(m => m.id !== id);
+            saveAllData();
+            renderMistakes();
+        }));
+    }
+    function addMistake() {
+        const date = document.getElementById("mistakeDate").value;
+        const desc = document.getElementById("mistakeDesc").value.trim();
+        const reason = document.getElementById("mistakeReason").value.trim();
+        const loss = parseFloat(document.getElementById("mistakeLoss").value) || 0;
+        const screenshot = document.getElementById("mistakeScreenshot").value.trim();
+        if (!date || !desc) { alert("Заполните дату и описание ошибки"); return; }
+        mistakes.push({ id: Date.now(), date, description: desc, reason, loss, screenshot });
+        saveAllData();
+        renderMistakes();
+        document.getElementById("mistakeDate").value = "";
+        document.getElementById("mistakeDesc").value = "";
+        document.getElementById("mistakeReason").value = "";
+        document.getElementById("mistakeLoss").value = "";
+        document.getElementById("mistakeScreenshot").value = "";
+    }
+    function exportMistakesCSV() {
+        let rows = [["Date","Description","Reason","Loss","Screenshot"]];
+        for (let m of mistakes) rows.push([m.date, m.description, m.reason, m.loss, m.screenshot]);
+        const csv = rows.map(r=>r.join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "mistakes.csv";
+        a.click();
+    }
+    function importMistakesCSV(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = e.target.result.split(/\r?\n/);
+            const newMistakes = [];
+            for (let i=1; i<lines.length; i++) {
+                const parts = lines[i].split(",");
+                if (parts.length >= 4) {
+                    newMistakes.push({ id: Date.now()+i, date: parts[0], description: parts[1], reason: parts[2], loss: parseFloat(parts[3])||0, screenshot: parts[4]||"" });
+                }
+            }
+            if (newMistakes.length) { mistakes.push(...newMistakes); saveAllData(); renderMistakes(); alert(`Импортировано ${newMistakes.length} ошибок`); }
+            else alert("Нет данных");
+        };
+        reader.readAsText(file, "UTF-8");
+    }
+
+    // Прогноз
+    function getPrediction() {
+        const direction = document.getElementById("predDirection").value;
+        const pair = document.getElementById("predPair").value.trim().toUpperCase();
+        const hour = parseInt(document.getElementById("predTime").value.split(':')[0]);
+        const weekday = parseInt(document.getElementById("predWeekday").value);
+        let similar = trades.filter(t=>t.direction===direction && t.pair===pair);
+        let filtered = similar.filter(t=>new Date(t.date).getHours()===hour);
+        if (filtered.length<3) filtered = similar.filter(t=>new Date(t.date).getDay()===weekday);
+        if (filtered.length<3) filtered = similar;
+        let wins = filtered.filter(t=>calculateProfit(t)>0).length;
+        let prob = filtered.length ? (wins/filtered.length)*100 : 50;
+        let lastPsycho = null;
+        for (let w in psychoData) for (let d in psychoData[w]) lastPsycho = psychoData[w][d];
+        if (lastPsycho) { if (lastPsycho.calm<3) prob-=10; if (lastPsycho.sleep<3) prob-=10; if (lastPsycho.ruleBroken) prob-=5; }
+        prob = Math.min(95, Math.max(5, prob));
+        let color, rec;
+        if (prob>=60) { color="#3BCA8C"; rec="🟢 Зелёный – можно входить."; }
+        else if (prob>=40) { color="#F59E0B"; rec="🟡 Жёлтый – осторожно."; }
+        else { color="#F97373"; rec="🔴 Красный – не входи."; }
+        document.getElementById("predictionResult").innerHTML = `<div style="font-size:3rem; font-weight:800; color:${color};">${prob.toFixed(1)}%</div><div>${rec}</div><div style="font-size:0.8rem;">На основе ${filtered.length} сделок</div>`;
+    }
+
+    // Добавление сделки (без автоочистки)
+    function addTrade() {
+        const direction = document.getElementById("tradeDirection").value;
+        const pair = document.getElementById("tradePair").value.trim().toUpperCase();
+        const entry = parseFloat(document.getElementById("entryPrice").value);
+        const exit = parseFloat(document.getElementById("exitPrice").value);
+        const size = parseFloat(document.getElementById("positionSize").value);
+        const swap = parseFloat(document.getElementById("swapCommission").value) || 0;
+        const stopPips = parseFloat(document.getElementById("stopLoss").value);
+        const tpPips = parseFloat(document.getElementById("takeProfit").value);
+        const date = document.getElementById("tradeDate").value;
+        const session = document.getElementById("tradeSession").value;
+        const tvLinks = [0,1,2,3].map(i => document.getElementById(`tvLink${i}`).value.trim() || null);
+        if (!pair || isNaN(entry) || isNaN(exit) || isNaN(size) || size<=0 || !date) { alert("Заполните поля"); return; }
+        trades.push({ id: Date.now(), date, pair, direction, entry, exit, size, swap, stopPips: stopPips||0, tpPips: tpPips||0, session, tvLinks });
+        saveAllData();
+        renderDiary();
+        updateEquityChart();
+        generateReports();
+        updateSessionStats();
+        updateDrawdownStats();
+        generateCoachAdvice();
+        generateAIInsight();
+        // ПОЛЯ НЕ ОЧИЩАЮТСЯ
+    }
+
+    // Очистка формы (кнопка)
+    function clearTradeForm() {
+        document.getElementById("tradeDirection").value = "LONG";
+        document.getElementById("tradePair").value = "EURUSD";
+        document.getElementById("entryPrice").value = "";
+        document.getElementById("exitPrice").value = "";
+        document.getElementById("positionSize").value = "";
+        document.getElementById("swapCommission").value = "0";
+        document.getElementById("stopLoss").value = "";
+        document.getElementById("takeProfit").value = "";
+        document.getElementById("tradeDate").valueAsDate = new Date();
+        document.getElementById("tradeSession").value = "London";
+        document.getElementById("tvLink0").value = "";
+        document.getElementById("tvLink1").value = "";
+        document.getElementById("tvLink2").value = "";
+        document.getElementById("tvLink3").value = "";
+    }
+
+    // Экспорт/импорт CSV
+    function exportCSV() {
+        let rows = [["Date","Pair","Direction","Entry","Exit","Size","Swap","StopPips","TPPips","ProfitUSD","Session"]];
+        for (let t of trades) {
+            let profit = calculateProfit(t);
+            rows.push([t.date, t.pair, t.direction, t.entry, t.exit, t.size, t.swap, t.stopPips, t.tpPips, profit, t.session || ""]);
+        }
+        const csv = rows.map(r=>r.join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "trades_export.csv";
+        a.click();
+    }
+    function importCSV(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const text = e.target.result;
+            const lines = text.split(/\r?\n/);
+            if (lines.length === 0) { alert("Файл пуст"); return; }
+            let delimiter = ",";
+            if (lines[0].includes(";")) delimiter = ";";
+            const headers = lines[0].split(delimiter).map(h=>h.trim().toLowerCase());
+            const idxDate = headers.findIndex(h => h.includes("date"));
+            const idxPair = headers.findIndex(h => h.includes("pair") || h.includes("instrument") || h.includes("symbol"));
+            const idxDir = headers.findIndex(h => h.includes("direction") || h.includes("type"));
+            const idxEntry = headers.findIndex(h => h.includes("entry") || h.includes("open"));
+            const idxExit = headers.findIndex(h => h.includes("exit") || h.includes("close"));
+            const idxSize = headers.findIndex(h => h.includes("size") || h.includes("volume") || h.includes("lots"));
+            const idxSwap = headers.findIndex(h => h.includes("swap"));
+            const idxStop = headers.findIndex(h => h.includes("stoppips") || h.includes("sl"));
+            const idxTp = headers.findIndex(h => h.includes("tppips") || h.includes("tp"));
+            const idxSession = headers.findIndex(h => h.includes("session"));
+            if (idxDate === -1 || idxPair === -1 || idxDir === -1 || idxEntry === -1 || idxExit === -1 || idxSize === -1) {
+                alert("Ошибка: не найдены обязательные колонки (дата, инструмент, направление, цена входа, цена выхода, объём).");
+                return;
+            }
+            let imported = 0, skipped = 0;
+            const newTrades = [];
+            for (let i=1; i<lines.length; i++) {
+                const line = lines[i].trim();
+                if (line === "") continue;
+                const parts = line.split(delimiter);
+                if (parts.length < 6) { skipped++; continue; }
+                function parseNum(str) { if(!str) return NaN; return parseFloat(str.trim().replace(",",".")); }
+                const date = parts[idxDate]?.trim() || "";
+                const pair = parts[idxPair]?.trim().toUpperCase() || "";
+                let direction = parts[idxDir]?.trim().toUpperCase() || "";
+                if (direction === "BUY") direction = "LONG";
+                if (direction === "SELL") direction = "SHORT";
+                const entry = parseNum(parts[idxEntry]);
+                const exit = parseNum(parts[idxExit]);
+                const size = parseNum(parts[idxSize]);
+                const swap = idxSwap !== -1 ? parseNum(parts[idxSwap]) : 0;
+                const stopPips = idxStop !== -1 ? parseNum(parts[idxStop]) : 0;
+                const tpPips = idxTp !== -1 ? parseNum(parts[idxTp]) : 0;
+                let session = (idxSession !== -1 && parts[idxSession]) ? parts[idxSession].trim() : "";
+                if (!session) session = "London";
+                if (!date || !pair || isNaN(entry) || isNaN(exit) || isNaN(size) || size <= 0) { skipped++; continue; }
+                newTrades.push({
+                    id: Date.now() + i,
+                    date, pair, direction, entry, exit, size,
+                    swap: isNaN(swap) ? 0 : swap,
+                    stopPips: isNaN(stopPips) ? 0 : stopPips,
+                    tpPips: isNaN(tpPips) ? 0 : tpPips,
+                    session: session,
+                    tvLinks: [null, null, null, null]
+                });
+                imported++;
+            }
+            if (imported === 0) {
+                alert(`Не импортировано ни одной сделки. Пропущено ${skipped} строк.`);
+                return;
+            }
+            trades.push(...newTrades);
+            saveAllData();
+            renderDiary();
+            updateEquityChart();
+            generateReports();
+            updateSessionStats();
+            updateDrawdownStats();
+            generateCoachAdvice();
+            generateAIInsight();
+            alert(`Импортировано ${imported} сделок. Пропущено ${skipped}.`);
+        };
+        reader.onerror = () => alert("Ошибка чтения файла");
+        reader.readAsText(file, "UTF-8");
+    }
+    function downloadTemplate() {
+        const template = `Date,Pair,Direction,Entry,Exit,Size,Swap,StopPips,TPPips,ProfitUSD,Session
+2025-04-01,EURUSD,LONG,1.0920,1.0960,0.1,0,25,50,40.00,London
+2025-04-02,NAS100,SHORT,19250,19180,1.0,0,40,80,70.00,US`;
+        const blob = new Blob(["\uFEFF" + template], {type:"text/csv;charset=utf-8"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "trading_template.csv";
+        a.click();
+    }
+    function clearAll() { if(confirm("Удалить все сделки?")) { trades = []; saveAllData(); renderDiary(); updateEquityChart(); generateReports(); updateSessionStats(); updateDrawdownStats(); generateCoachAdvice(); generateAIInsight(); } }
+    function updateRiskCalc() {
+        const bal = parseFloat(document.getElementById("riskBalance").value) || 0;
+        const risk = parseFloat(document.getElementById("riskPercent").value) || 0;
+        const stop = parseFloat(document.getElementById("stopPips").value) || 0;
+        const tick = parseFloat(document.getElementById("tickValue").value) || 0;
+        if (bal<=0 || risk<=0 || stop<=0 || tick<=0) { document.getElementById("riskVolume").innerText = "0"; return; }
+        const vol = (bal * risk / 100) / (stop * tick);
+        document.getElementById("riskVolume").innerText = vol.toFixed(3);
+    }
+
+    // Сохранение/загрузка всех данных
+    function saveAllData() {
+        const userNotes = document.getElementById("userNotes")?.value || "";
+        const data = { trades, initialBalance, monthlyDeposit, firstDepositDate, psychoData, userNotes, mistakes };
+        localStorage.setItem("fanilu_workspace_v14_fixed", JSON.stringify(data));
+    }
+    function loadAllData() {
+        const stored = localStorage.getItem("fanilu_workspace_v14_fixed");
+        if (stored) {
+            try {
+                const data = JSON.parse(stored);
+                trades = data.trades || [];
+                initialBalance = data.initialBalance ?? 200;
+                monthlyDeposit = data.monthlyDeposit ?? 100;
+                firstDepositDate = data.firstDepositDate ?? "2025-01-01";
+                psychoData = data.psychoData || {};
+                mistakes = data.mistakes || [];
+                if (data.userNotes) document.getElementById("userNotes").value = data.userNotes;
+            } catch(e) { console.warn(e); }
+        }
+        document.getElementById("initialBalance").value = initialBalance;
+        document.getElementById("monthlyDeposit").value = monthlyDeposit;
+        document.getElementById("firstDepositDate").value = firstDepositDate;
+        renderDiary();
+        renderPsychoTable();
+        updateEquityChart();
+        generateReports();
+        updateSessionStats();
+        updateDrawdownStats();
+        generateCoachAdvice();
+        renderMistakes();
+        generateAIInsight();
+        const balInput = document.getElementById("initialBalance");
+        const depInput = document.getElementById("monthlyDeposit");
+        const dateInput = document.getElementById("firstDepositDate");
+        const updateCapital = () => {
+            initialBalance = parseFloat(balInput.value) || 0;
+            monthlyDeposit = parseFloat(depInput.value) || 0;
+            firstDepositDate = dateInput.value;
+            saveAllData();
+            updateEquityChart();
+            renderDiary();
+            generateReports();
+            updateSessionStats();
+            updateDrawdownStats();
+            generateCoachAdvice();
+            generateAIInsight();
+        };
+        balInput.addEventListener("input", updateCapital);
+        depInput.addEventListener("input", updateCapital);
+        dateInput.addEventListener("change", updateCapital);
+    }
+
+    // Инициализация вкладок
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.tab-pane');
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            panes.forEach(pane => pane.classList.remove('active'));
+            tabBtns.forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            if (tabId === 'diary' && equityChart) equityChart.resize();
+            if (tabId === 'drawdown' && drawdownChart) drawdownChart.resize();
+        });
+    });
+
+    // Обработчики событий
+    document.getElementById("addTradeBtn").addEventListener("click", addTrade);
+    document.getElementById("clearFormBtn").addEventListener("click", clearTradeForm);
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    document.getElementById("importBtnTrigger").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", (e) => { if(e.target.files.length) importCSV(e.target.files[0]); e.target.value = ""; });
+    document.getElementById("downloadTemplateBtn").addEventListener("click", downloadTemplate);
+    document.getElementById("clearAllBtn").addEventListener("click", clearAll);
+    document.getElementById("smartFilterBtn").addEventListener("click", applySmartFilter);
+    document.getElementById("smartResetBtn").addEventListener("click", resetSmartFilter);
+    document.getElementById("resetPsychoBtn").addEventListener("click", resetPsychoWeek);
+    document.getElementById("weekPicker").addEventListener("change", () => renderPsychoTable());
+    document.getElementById("calcPredictionBtn").addEventListener("click", getPrediction);
+    document.getElementById("saveNotesBtn").addEventListener("click", () => { saveAllData(); alert("Заметки сохранены"); });
+    document.getElementById("riskBalance").addEventListener("input", updateRiskCalc);
+    document.getElementById("riskPercent").addEventListener("input", updateRiskCalc);
+    document.getElementById("stopPips").addEventListener("input", updateRiskCalc);
+    document.getElementById("tickValue").addEventListener("input", updateRiskCalc);
+    document.getElementById("addMistakeBtn").addEventListener("click", addMistake);
+    document.getElementById("exportMistakesBtn").addEventListener("click", exportMistakesCSV);
+    document.getElementById("importMistakesBtn").addEventListener("click", () => document.getElementById("importMistakesFile").click());
+    document.getElementById("importMistakesFile").addEventListener("change", (e) => { if(e.target.files.length) importMistakesCSV(e.target.files[0]); e.target.value = ""; });
+    updateRiskCalc();
+    document.getElementById("tradeDate").valueAsDate = new Date();
+
+    loadAllData();
+</script>
+</body>
+</html>

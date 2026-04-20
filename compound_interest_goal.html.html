@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Сложный процент – цель $100 000 | FANILU SS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0b0f17;
+            margin: 0;
+            padding: 20px;
+            color: #eef2ff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #F0F3FA, #F59E0B);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+        .sub {
+            color: #8E9AAF;
+            margin-bottom: 2rem;
+            border-left: 3px solid #F59E0B;
+            padding-left: 16px;
+        }
+        .card {
+            background: #11161f;
+            border-radius: 32px;
+            padding: 20px 24px;
+            border: 1px solid #232a36;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .param-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .param-card {
+            background: #0a0f17;
+            border-radius: 24px;
+            padding: 12px 16px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .param-card label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #7c8aa8;
+            margin-bottom: 4px;
+        }
+        .param-card input {
+            background: #0E121B;
+            border: 1px solid #2A3346;
+            border-radius: 20px;
+            padding: 8px 12px;
+            color: #F0F4FF;
+            font-size: 1rem;
+            width: 100%;
+        }
+        button {
+            background: #F59E0B;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-weight: bold;
+            color: #0b0f17;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+        button:hover {
+            background: #e68a00;
+        }
+        .chart-container {
+            height: 400px;
+            margin-top: 20px;
+        }
+        .insight {
+            background: #0E121B;
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 20px;
+            border-left: 4px solid #F59E0B;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+        th, td {
+            padding: 8px 6px;
+            text-align: left;
+            border-bottom: 1px solid #232a36;
+        }
+        th {
+            color: #9aa9c7;
+        }
+        .positive {
+            color: #3BCA8C;
+        }
+        @media (max-width: 700px) {
+            .param-row { flex-direction: column; gap: 12px; }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <h1>📈 Сложный процент – цель $100 000</h1>
+    <div class="sub">Расчёт роста капитала с учётом довложений и сложного процента</div>
+
+    <div class="card">
+        <h2>📊 Параметры расчёта</h2>
+        <div class="param-row">
+            <div class="param-card">
+                <label>💰 Начальный депозит ($)</label>
+                <input type="number" id="startBalance" value="200" step="50">
+            </div>
+            <div class="param-card">
+                <label>📅 Ежемесячное довложение ($)</label>
+                <input type="number" id="monthlyDeposit" value="100" step="50">
+            </div>
+            <div class="param-card">
+                <label>📈 Доходность в месяц (%)</label>
+                <input type="number" id="monthlyReturn" value="7" step="0.5">
+            </div>
+            <div class="param-card">
+                <label>🎯 Цель ($)</label>
+                <input type="number" id="target" value="100000" step="10000">
+            </div>
+        </div>
+        <button id="calculateBtn">Рассчитать</button>
+    </div>
+
+    <div id="resultContainer" style="display: none;">
+        <div class="card">
+            <h2>📈 График роста капитала</h2>
+            <div class="chart-container">
+                <canvas id="growthChart"></canvas>
+            </div>
+            <div class="insight" id="summaryText"></div>
+        </div>
+
+        <div class="card">
+            <h2>📅 Прогноз по месяцам (первые 5 лет)</h2>
+            <div style="overflow-x: auto;">
+                <table id="forecastTable">
+                    <thead>
+                        <tr><th>Месяц</th><th>Капитал на начало месяца ($)</th><th>Довложение ($)</th><th>Доход за месяц ($)</th><th>Капитал на конец месяца ($)</th></tr>
+                    </thead>
+                    <tbody id="forecastBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let growthChart = null;
+
+    function calculateAndRender() {
+        let balance = parseFloat(document.getElementById("startBalance").value);
+        const monthlyDeposit = parseFloat(document.getElementById("monthlyDeposit").value);
+        const monthlyReturnPct = parseFloat(document.getElementById("monthlyReturn").value);
+        const target = parseFloat(document.getElementById("target").value);
+
+        if (isNaN(balance) || isNaN(monthlyDeposit) || isNaN(monthlyReturnPct) || isNaN(target) || balance <= 0 || monthlyDeposit < 0 || monthlyReturnPct < 0) {
+            alert("Введите корректные положительные числа");
+            return;
+        }
+
+        const monthlyReturn = monthlyReturnPct / 100;
+        let months = 0;
+        let data = [];
+        let maxMonths = 300; // 25 лет, ограничим
+        let achieved = false;
+
+        for (let m = 1; m <= maxMonths; m++) {
+            // доход за месяц
+            const profit = balance * monthlyReturn;
+            balance += profit + monthlyDeposit;
+            data.push({
+                month: m,
+                balance: balance,
+                profit: profit,
+                deposit: monthlyDeposit
+            });
+            if (balance >= target && !achieved) {
+                months = m;
+                achieved = true;
+                // не прерываем, чтобы показать дальнейший рост
+            }
+        }
+
+        // Подготовка для графика (первые 60 месяцев или до достижения цели + 12)
+        let displayMonths = Math.min(60, data.length);
+        if (months > 0 && months + 12 < displayMonths) displayMonths = months + 12;
+        const chartData = data.slice(0, displayMonths);
+        const labels = chartData.map(d => `${d.month} мес`);
+        const balances = chartData.map(d => d.balance);
+
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        if (growthChart) growthChart.destroy();
+        growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Капитал ($)',
+                    data: balances,
+                    borderColor: '#F59E0B',
+                    backgroundColor: 'rgba(245,158,11,0.1)',
+                    fill: true,
+                    tension: 0.2,
+                    pointRadius: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    tooltip: { callbacks: { label: (ctx) => `$${ctx.parsed.y.toFixed(2)}` } }
+                },
+                scales: {
+                    y: { title: { display: true, text: 'Баланс ($)' }, ticks: { callback: (val) => `$${val.toFixed(0)}` } },
+                    x: { title: { display: true, text: 'Месяц' } }
+                }
+            }
+        });
+
+        // Текст сводки
+        const summary = document.getElementById("summaryText");
+        if (months > 0) {
+            const years = Math.floor(months / 12);
+            const remMonths = months % 12;
+            summary.innerHTML = `
+                <strong>🎯 Цель $${target.toLocaleString()} будет достигнута через ${months} месяцев (${years} лет ${remMonths} месяцев).</strong><br>
+                Итоговый капитал: $${balance.toFixed(2)}<br>
+                Рекомендация: при доходности ${monthlyReturnPct}% в месяц и довложении $${monthlyDeposit} вы достигнете цели.
+            `;
+        } else {
+            summary.innerHTML = `⚠️ При текущих параметрах цель не достигается в течение ${maxMonths} месяцев (${Math.floor(maxMonths/12)} лет). Попробуйте увеличить доходность или довложения.`;
+        }
+
+        // Таблица (первые 60 месяцев или до достижения +12)
+        const tableBody = document.getElementById("forecastBody");
+        tableBody.innerHTML = "";
+        const tableMonths = data.slice(0, 60);
+        for (let d of tableMonths) {
+            const row = `
+                <tr>
+                    <td>${d.month}</td>
+                    <td>${(d.balance - d.profit - d.deposit).toFixed(2)}</td>
+                    <td>${d.deposit.toFixed(2)}</td>
+                    <td class="${d.profit >= 0 ? 'positive' : ''}">${d.profit.toFixed(2)}</td>
+                    <td class="${d.balance >= target ? 'positive' : ''}"><strong>${d.balance.toFixed(2)}</strong></td>
+                </tr>
+            `;
+            tableBody.insertAdjacentHTML('beforeend', row);
+        }
+
+        document.getElementById("resultContainer").style.display = "block";
+    }
+
+    document.getElementById("calculateBtn").addEventListener("click", calculateAndRender);
+    // При загрузке страницы сразу показать пример
+    window.addEventListener("load", () => {
+        calculateAndRender();
+    });
+</script>
+</body>
+</html>
